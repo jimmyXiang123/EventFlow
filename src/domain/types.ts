@@ -1,145 +1,97 @@
-/**
- * EventFlow — domain model
- *
- * Mirrors the four key user requirements from the CSI405 user research:
- *  R1 create and integrate editable workflows from information sources
- *  R2 differentiated assistance based on familiarity with the planning
- *  R3 individual + collaborative tasks inside the same project
- *  R4 collaborators synchronously follow project progress
- */
+/* Domain model, shaped to the group's paper prototype. */
 
-export type Familiarity = 'novice' | 'expert'
+export type Page = 'home' | 'personal' | 'team' | 'history'
+
+export type TeamTab = 'overview' | 'tasks'
+
+export type TaskStatus = 'todo' | 'in_progress' | 'at_risk' | 'blocked' | 'done'
+
+export type ProjectKind = 'personal' | 'team'
+
+/* The four CW1 user groups, named as the group's report names them. */
+export type TaskGroup =
+  | 'individual_executor'
+  | 'individual_optimizer'
+  | 'collab_member'
+  | 'collab_coordinator'
 
 export type Role = 'coordinator' | 'member'
 
 export interface User {
   id: string
   name: string
-  role: Role
-  /** Planning familiarity with a *process*: novices need guidance, experts need speed. */
-  familiarity: Familiarity
   initials: string
-  color: string
+  role: Role
+  group: TaskGroup
 }
-
-/** How a task is carried out (R3). */
-export type TaskKind = 'individual' | 'collaborative'
-
-/**
- * Execution status. `waiting` is a first-class state because the user research found
- * "waiting for others" to be a distinct collaboration difficulty (R4).
- */
-export type TaskStatus = 'todo' | 'waiting' | 'in_progress' | 'blocked' | 'done'
 
 export interface Task {
   id: string
+  projectId: string
   name: string
-  /** R3: individual ownership vs. joint work. */
-  kind: TaskKind
-  /** Single accountable owner. For collaborative tasks this is the coordinator of that task. */
+  details: string
+  date: string
+  startTime: string
+  endTime: string
   ownerId: string
-  /** Additional people for collaborative tasks. */
-  collaboratorIds: string[]
-  /** Estimated effort, used to walk deadlines backwards from the project deadline. */
-  estimateDays: number
-  /** R4: ids of tasks that must finish before this one can start. */
-  dependsOn: string[]
-  /** Computed by the scheduler — earliest sensible start date. */
-  startDate?: string
-  /** Computed by the scheduler — latest date that still protects the final deadline. */
-  deadline?: string
   status: TaskStatus
-  /** Populated when status is `blocked`, so the coordinator can intervene (R4). */
-  blockerNote?: string
-  /** R2: novice-facing hint explaining *why* this step exists. */
-  hint?: string
-  /** R2: expert-facing shortcut, e.g. a reusable checklist from history. */
-  reusableChecklist?: string[]
-  /** Provenance (R1): which fragment of the imported source produced this task. */
-  evidence?: string
+  dependsOn: string[]
+  link: 'start' | 'end'
+  requirement?: string
 }
-
-export interface Stage {
-  id: string
-  name: string
-  tasks: Task[]
-}
-
-export type ProjectScale = 'small' | 'medium' | 'large'
 
 export interface Project {
   id: string
   name: string
-  /** R1: the raw, unstructured input the workflow was derived from. */
-  sourceText: string
-  sourceKind: SourceKind
-  /** Hard constraint from the source (calendar node, brief, email). */
-  finalDeadline: string
-  scale: ProjectScale
-  /** True when the info source did not state a deadline and the user supplied it. */
-  deadlineInferred: boolean
-  stages: Stage[]
-  members: string[]
-  /** R2/R4: assists adaptation and explains personalised guidance. */
-  familiarity: Familiarity
-  createdAt: string
-  updatedAt: string
-  /** R2: which historical template was reused, if any. */
-  templateId?: string
-  templateReused?: boolean
+  kind: ProjectKind
+  createdBy: string
+  startDate: string
+  endDate: string
+  favourite: boolean
+  lastOpened: string
+  tasks: Task[]
 }
 
-export type SourceKind = 'email' | 'calendar' | 'chat' | 'brief' | 'file' | 'manual'
+/* The fields an executor may propose a change to. */
+export type TaskPatch = Partial<Pick<Task, 'name' | 'details' | 'date' | 'startTime' | 'endTime'>>
 
-export interface Template {
+/* A proposed edit, waiting on the organizer. */
+export interface ChangeRequest {
   id: string
-  name: string
-  keywords: string[]
-  /** Familiarity level the template is written for. */
-  level: Familiarity
-  stageNames: string[]
-  taskTitles: string[]
-  usageCount: number
-  lastUsed: string
-}
-
-/** R4: an append-only activity record so members can catch up on progress. */
-export interface ActivityEntry {
-  id: string
+  taskId: string
   projectId: string
-  at: string
-  actorId: string
-  /**
-   * Translation key for the human-readable event, plus its parameters.
-   *
-   * The key is stored rather than the rendered sentence so the activity feed
-   * reads correctly in whichever interface language is active. Storing English
-   * prose would have frozen the feed in one language and left the Chinese
-   * interface half-translated.
-   */
-  summaryKey: string
-  summaryParams?: Record<string, string | number>
-  kind: 'create' | 'edit' | 'assign' | 'status' | 'block' | 'share' | 'draft'
+  authorId: string
+  patch: TaskPatch
+  base: TaskPatch
+  createdAt: string
+  status: 'pending' | 'approved' | 'rejected'
+  reviewedBy?: string
+  reviewedAt?: string
 }
 
 export const STATUS_LABEL: Record<TaskStatus, string> = {
   todo: 'To do',
-  waiting: 'Waiting on others',
   in_progress: 'In progress',
+  at_risk: 'At risk',
   blocked: 'Blocked',
   done: 'Done',
 }
 
-export const KIND_LABEL: Record<TaskKind, string> = {
-  individual: 'Individual',
-  collaborative: 'Collaborative',
+export const KIND_LABEL: Record<ProjectKind, string> = {
+  personal: 'Personal project',
+  team: 'Team project',
 }
 
-export const SOURCE_LABEL: Record<SourceKind, string> = {
-  email: 'Email note',
-  calendar: 'Calendar entry',
-  chat: 'Chat message',
-  brief: 'Assignment / work brief',
-  file: 'File / document',
-  manual: 'Manual entry',
+export const GROUP_LABEL: Record<TaskGroup, string> = {
+  individual_executor: 'Individual Task Executor',
+  individual_optimizer: 'Individual Workflow Optimizer',
+  collab_member: 'Collaborative Member',
+  collab_coordinator: 'Collaborative Coordinator',
+}
+
+export const GROUP_HOME: Record<TaskGroup, { page: Page; tab?: TeamTab }> = {
+  individual_executor: { page: 'home' },
+  individual_optimizer: { page: 'history' },
+  collab_member: { page: 'team', tab: 'tasks' },
+  collab_coordinator: { page: 'team', tab: 'overview' },
 }

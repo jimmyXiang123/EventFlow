@@ -16,12 +16,26 @@ const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, '..')
 const BASE = 'http://localhost:5199'
 
+/**
+ * One group per page, following the paper prototype's four screens.
+ *
+ * Each group is run against a fresh browser profile, so the previous group's
+ * localStorage cannot leak into it. The `url` is the page the group needs; the app
+ * accepts `?page=` and `?tab=` so a check can start where it means to.
+ */
 const CHECKS = [
-  { name: 'board interactions (R2/R3/R4)', file: 'check-board.js', view: 'board' },
-  { name: 'calendar + dependency map (R1/R4)', file: 'check-calendar.js', view: 'board' },
-  { name: 'source-to-draft (R1)', file: 'check-draft.js', view: 'draft' },
-  { name: 'bilingual interface', file: 'check-i18n.js', view: 'board' },
-  { name: 'error prevention and error messages', file: 'check-guards.js', view: 'board' },
+  { name: 'sign-in and account separation', file: 'check-login.js', url: '/' },
+  { name: 'Home + create a task (R1)', file: 'check-home.js', url: '/?page=home', login: 'jiawen' },
+  { name: 'Personal projects + analysis', file: 'check-personal.js', url: '/?page=personal', login: 'jiawen' },
+  { name: 'Team overview + task map (R3/R4)', file: 'check-team.js', url: '/?page=team', login: 'jiawen' },
+  { name: 'History + reuse (R2)', file: 'check-history.js', url: '/?page=history', login: 'jiawen' },
+  { name: 'AI email and past-task creation', file: 'check-create.js', url: '/?page=home', login: 'jiawen' },
+  { name: 'cycle prevention in the task sheet', file: 'check-guards.js', url: '/?page=team&tab=tasks', login: 'jiawen' },
+  { name: 'who may edit a task, and delete confirmation', file: 'check-access.js', url: '/?page=personal', login: 'jiawen' },
+  { name: 'team visibility and cross-window sync', file: 'check-sync.js', url: '/?page=home', login: 'nayun' },
+  { name: 'briefing flow A+B (save-and-brief, team dialog)', file: 'check-brief.js', url: '/?page=home', login: 'jiawen' },
+  { name: 'history delete is creator-only with confirmation', file: 'check-hdelete.js', url: '/?page=history', login: 'jiawen' },
+  { name: 'bilingual interface', file: 'check-i18n.js', url: '/?page=home', login: 'jiawen' },
 ]
 
 async function reachable(url) {
@@ -55,13 +69,11 @@ async function ensureServer() {
   throw new Error(`dev server did not become ready at ${BASE}`)
 }
 
-function runCheck({ file, view }) {
+function runCheck({ file, url, login }) {
   return new Promise((resolve) => {
-    const child = spawn(
-      process.execPath,
-      [join(here, 'cdp.mjs'), `${BASE}/?view=${view}`, '--file', join(here, file)],
-      { cwd: root },
-    )
+    const args = [join(here, 'cdp.mjs'), `${BASE}${url}`, '--file', join(here, file)]
+    if (login) args.push(`--login=${login}`)
+    const child = spawn(process.execPath, args, { cwd: root })
     let stdout = ''
     let stderr = ''
     child.stdout.on('data', (d) => {
@@ -95,11 +107,14 @@ try {
     }
 
     const problems = parsed.problems ?? []
-    if (problems.length === 0) {
+    /* A check may vouch for itself with ok:false even when it collected no
+       named problem (a broken selector, a missing button). Honour it. */
+    const selfFailed = parsed.ok === false || (parsed.checks && parsed.checks.ok === false)
+    if (problems.length === 0 && !selfFailed) {
       console.log('  PASS')
     } else {
       failed += 1
-      console.log(`  FAIL — ${problems.length} problem(s):`)
+      console.log(`  FAIL — ${problems.length} problem(s)${selfFailed ? ' + self-report ok:false' : ''}:`)
       for (const p of problems) console.log(`   - ${p}`)
     }
 

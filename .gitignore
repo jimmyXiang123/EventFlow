@@ -1,12 +1,22 @@
 # Build output
 dist/
 node_modules/
+*.tsbuildinfo
 
 # Local tooling
 .vite/
 *.local
 
+# WorkBuddy publish marker (device-local)
+*.genie
+.trash-*/
+
+# Session memory (device-local, not part of the shipped project)
+.workbuddy/
+
 # Verification artefacts: renders and screenshots are regenerated on demand.
+qa/shot/
+qa/shots/
 qa/*.png
 qa/*.json
 qa/dom-*.html

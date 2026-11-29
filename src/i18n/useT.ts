@@ -1,37 +1,25 @@
-/**
- * React bindings for the interface language.
- *
- * `useT()` returns a `t` function bound to the current language plus the current
- * `lang`, for the few places that need to branch on it (date formatting in the
- * timeline header).
- */
+/* React bindings for the interface language. */
 
 import { useCallback } from 'react'
 import { useStore } from '../state/projectStore'
-import type { Familiarity, Role, SourceKind, TaskKind, TaskStatus } from '../domain/types'
-import type { ProjectScale } from '../domain/types'
+import type { Page, ProjectKind, Role, Task, TaskGroup, TaskStatus } from '../domain/types'
 import { dateLocale, translate } from './labels'
 import type { Lang } from './labels'
 
 export interface Translator {
   lang: Lang
   locale: string
-  /** Translate a key, substituting `{name}` placeholders. */
   t: (key: string, params?: Record<string, string | number>) => string
   tStatus: (s: TaskStatus) => string
-  tKind: (k: TaskKind) => string
-  tSource: (k: SourceKind) => string
-  tScale: (s: ProjectScale) => string
+  tKind: (k: ProjectKind) => string
+  tLink: (l: Task['link']) => string
   tRole: (r: Role) => string
-  tFamiliarity: (f: Familiarity) => string
-  /** Short date, e.g. "27 Oct" / "10月27日". */
+  tGroup: (g: TaskGroup) => string
+  tPage: (p: Page) => string
   formatDate: (iso: string | undefined) => string
-  /** Full date, e.g. "27 Oct 2026" / "2026年10月27日". */
   formatIso: (iso: string | undefined) => string
-  /** Single-letter weekday for the timeline header. */
-  weekdayNarrow: (iso: string) => string
-  /** View-tab name for the walkthrough's "show me on the … screen" button. */
-  viewLabel: (view: string) => string
+  formatLong: (iso: string | undefined) => string
+  formatTime: (hhmm: string) => string
 }
 
 export function useT(): Translator {
@@ -44,29 +32,43 @@ export function useT(): Translator {
 
   const locale = dateLocale(lang)
 
+  const parse = (iso: string | undefined) => {
+    if (!iso) return null
+    const d = new Date(`${iso}T00:00:00`)
+    return Number.isNaN(d.getTime()) ? null : d
+  }
+
   return {
     lang,
     locale,
     t,
     tStatus: (s) => t(`status.${s}`),
     tKind: (k) => t(`kind.${k}`),
-    tSource: (k) => t(`source.${k}`),
-    tScale: (s) => t(`scale.${s}`),
-    tRole: (r) => t(`people.${r}`),
-    tFamiliarity: (f) => t(`familiarity.${f}`),
+    tLink: (l) => t(`link.${l}`),
+    tRole: (r) => t(`role.${r}`),
+    tGroup: (g) => t(`group.${g}`),
+    tPage: (p) => t(`nav.${p}`),
     formatDate: (iso) => {
-      if (!iso) return t('common.none')
-      const d = new Date(`${iso}T00:00:00`)
-      if (Number.isNaN(d.getTime())) return iso
-      return d.toLocaleDateString(locale, { day: 'numeric', month: 'short' })
+      const d = parse(iso)
+      return d ? d.toLocaleDateString(locale, { day: 'numeric', month: 'short' }) : t('common.none')
     },
     formatIso: (iso) => {
-      if (!iso) return t('common.none')
-      const d = new Date(`${iso}T00:00:00`)
-      if (Number.isNaN(d.getTime())) return iso
-      return d.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
+      const d = parse(iso)
+      return d
+        ? d.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
+        : t('common.none')
     },
-    weekdayNarrow: (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString(locale, { weekday: 'narrow' }),
-    viewLabel: (view) => t(`nav.${view}`),
+    formatLong: (iso) => {
+      const d = parse(iso)
+      return d
+        ? d.toLocaleDateString(locale, {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          })
+        : t('common.none')
+    },
+    formatTime: (hhmm) => (hhmm.startsWith('0') ? hhmm.slice(1) : hhmm),
   }
 }

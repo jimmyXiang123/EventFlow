@@ -16,11 +16,36 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const URL_ARG = process.argv[2] ?? 'http://localhost:5199/'
+/**
+ * Arguments, with flags stripped first.
+ *
+ * Reading `argv[3]` directly meant the position of a flag decided whether the driver
+ * ran the script or tried to evaluate the flag itself as JavaScript. Filtering the
+ * known flags out makes the order irrelevant.
+ */
+const argv = process.argv
+  .slice(2)
+  .filter((a) => !a.startsWith('--headed') && !a.startsWith('--login=') && !a.startsWith('--size='))
+
+const URL_ARG = argv[0] ?? 'http://localhost:5199/'
 const EXPR =
-  process.argv[3] === '--file'
-    ? readFileSync(process.argv[4], 'utf8')
-    : (process.argv[3] ?? 'document.title')
+  argv[1] === '--file' ? readFileSync(argv[2], 'utf8') : (argv[1] ?? 'document.title')
+
+/**
+ * Optional viewport override: `--size=1440x900`.
+ *
+ * The browser is launched at a fixed 1600×1050, which is right for the feature
+ * checks and useless for asking whether the layout still holds at 375px. Chrome's
+ * window size cannot be changed after launch, but the device metrics can, and that
+ * is what the media queries read.
+ */
+const sizeArg = process.argv.find((a) => a.startsWith('--size='))
+const SIZE = sizeArg
+  ? sizeArg
+      .slice('--size='.length)
+      .split('x')
+      .map(Number)
+  : null
 
 const CHROME_CANDIDATES = [
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
@@ -30,11 +55,24 @@ const CHROME_CANDIDATES = [
 const port = 9333 + Math.floor(Math.random() * 500)
 const profile = mkdtempSync(join(tmpdir(), 'ef-cdp-'))
 
+/**
+ * Headed mode, for anything that needs the real GPU.
+ *
+ * Headless Chrome renders through SwiftShader, so `navigator.gpu.requestAdapter()`
+ * either returns nothing or reports a software adapter — which makes it useless for
+ * answering "can this machine run a local model". `--headed` runs the same probe on
+ * the actual GPU instead. It also keeps the browser on screen, so it is only used by
+ * the capability probe, never by the UI checks.
+ */
+const HEADED = process.argv.includes('--headed')
+const GPU_FLAGS = HEADED
+  ? ['--enable-unsafe-webgpu']
+  : ['--headless=new', '--disable-gpu']
+
 const child = spawn(
   CHROME_CANDIDATES[0],
   [
-    '--headless=new',
-    '--disable-gpu',
+    ...GPU_FLAGS,
     '--no-first-run',
     '--no-default-browser-check',
     '--disable-extensions',
@@ -113,6 +151,14 @@ try {
   await send('Page.enable', {}, sessionId)
   await send('Runtime.enable', {}, sessionId)
 
+  if (SIZE) {
+    await send(
+      'Emulation.setDeviceMetricsOverride',
+      { width: SIZE[0], height: SIZE[1], deviceScaleFactor: 1, mobile: false },
+      sessionId,
+    )
+  }
+
   // Land on the origin first so localStorage can be cleared, then navigate for
   // real. Without this, a persisted selection from a previous run (e.g. a task
   // detail panel left open) makes clicks behave as toggles and the checks lie.
@@ -139,14 +185,38 @@ try {
   await sleep(1800)
 
   /**
-   * The interface ships in Chinese, but the checks assert on specific labels, so
-   * pin it to English first — by clicking the real header control rather than
-   * reaching into the store, because `window.__EF` is deliberately dev-only and
-   * is absent from the production bundle the checks run against.
+   * Sign in through the real form before a check runs. Checks never reach into the
+   * store: the login screen is the only door into the app, so the test has to use it
+   * like a person would.
+   */
+  const loginArg = process.argv.find((a) => a.startsWith('--login='))
+  if (loginArg) {
+    const username = loginArg.slice('--login='.length)
+    const signIn = `(() => {
+      const u = document.querySelector('[data-guide="login-user"]');
+      const p = document.querySelector('[data-guide="login-pass"]');
+      if (!u || !p) return false;
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      set.call(u, ${JSON.stringify(username)});
+      u.dispatchEvent(new Event('input', { bubbles: true }));
+      set.call(p, 'flow2026');
+      p.dispatchEvent(new Event('input', { bubbles: true }));
+      document.querySelector('[data-guide="login-submit"]').click();
+      return true;
+    })()`
+    await send('Runtime.evaluate', { expression: signIn }, sessionId)
+    await sleep(900)
+  }
+
+  /**
+   * The interface now ships in English, but a persisted choice may have left it in
+   * Chinese, and the checks assert on English labels. Pin the language by clicking
+   * the real header control rather than reaching into the store: `window.__EF` is
+   * deliberately dev-only and is absent from the production bundle these checks run
+   * against.
    */
   const clickLangButton = `(() => {
-    const btn = [...document.querySelectorAll('.topbar .btn')]
-      .find(b => /^(EN|中文)$/.test(b.textContent.trim()));
+    const btn = document.querySelector('[data-guide="lang"]');
     if (btn) { btn.click(); return true }
     return false
   })()`
@@ -158,11 +228,11 @@ try {
     'Runtime.evaluate',
     {
       expression: `(() => {
-        const first = document.querySelector('.topbar .tab')?.textContent.trim();
-        if (first && first !== 'Projects') {
+        const first = document.querySelector('.nav-item')?.textContent.trim();
+        if (first && first !== 'Home') {
           ${clickLangButton}
         }
-        return document.querySelector('.topbar .tab')?.textContent.trim()
+        return document.querySelector('.nav-item')?.textContent.trim()
       })()`,
     },
     sessionId,

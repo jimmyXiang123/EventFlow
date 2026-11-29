@@ -1,13 +1,12 @@
-// Verifies the bilingual interface: the language control switches every visible
-// label, the choice survives a reload, and the two languages do not share
-// untranslated leftovers.
+// The bilingual interface: the language control switches every visible label, the
+// choice is remembered, and no interpolated object leaks into the page.
 (async () => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+  const $ = (s) => document.querySelector(s)
+  const $$ = (s) => [...document.querySelectorAll(s)]
+  const text = () => document.body.innerText
   const problems = []
   const checks = {}
-  const $$ = (s) => [...document.querySelectorAll(s)]
-  const $ = (s) => document.querySelector(s)
-  const text = () => document.body.innerText
 
   const until = async (fn, ms = 5000) => {
     const end = Date.now() + ms
@@ -18,190 +17,91 @@
     return false
   }
 
+  const langButton = () => $('[data-guide="lang"]')
   /**
-   * Switch language by clicking the real header control, not by reaching into the
-   * store: `window.__EF` is dev-only and is absent from the production bundle that
-   * these checks run against, so a store-based switch would silently do nothing.
+   * Nav labels, read from the text span rather than the button.
+   *
+   * The button also holds its icon, so `textContent` is "⌂Home". Reading the span
+   * makes the assertion about the word, which is what changes with the language.
    */
-  const langButton = () =>
-    $$('.topbar .btn').find((b) => /^(EN|中文)$/.test(b.textContent.trim()))
+  const navLabels = () => $$('.nav-item .nav-text').map((b) => b.textContent.trim())
 
   const setLang = async (lang) => {
     for (let i = 0; i < 6; i += 1) {
-      const navLabel = $$('.topbar .tab')[0]?.textContent.trim()
-      const isZh = navLabel === '项目'
+      const isZh = navLabels()[0] === '首页'
       if ((lang === 'zh' && isZh) || (lang === 'en' && !isZh)) break
       langButton()?.click()
-      await wait(400)
+      await wait(450)
     }
-    await wait(200)
-  }
-
-  /** Click a view tab by its (possibly translated) label. */
-  const clickTabIfNeeded = async (label) => {
-    const tab = $$('.topbar .tab').find((t) => t.textContent.trim() === label)
-    if (tab && !tab.classList.contains('active')) {
-      tab.click()
-      await wait(500)
-    }
+    await wait(250)
   }
 
   try {
-    await wait(1200)
+    await wait(400)
+    checks.shipsInEnglish = navLabels()[0]
 
-    /* ---------- 1. Chinese ---------- */
+    /* ---------------- Chinese ---------------- */
     await setLang('zh')
     checks.zh = {
-      docLang: document.documentElement.lang,
-      navProjects: $$('.topbar .tab')[0]?.textContent.trim(),
+      nav: navLabels(),
+      title: $('.head-main h1')?.textContent.trim(),
       hasChinese: /[\u4e00-\u9fff]/.test(text()),
-      latinOnlyLabels: $$('.topbar .tab')
-        .filter((t) => /^[A-Za-z ]+$/.test(t.textContent.trim()))
-        .map((t) => t.textContent.trim()),
+      untranslatedNav: navLabels().filter((l) => /^[A-Za-z ]+$/.test(l)),
     }
-    if (checks.zh.navProjects !== '项目') {
-      problems.push(`Chinese nav tab wrong: "${checks.zh.navProjects}"`)
-    }
-    if (checks.zh.latinOnlyLabels.length > 0) {
-      problems.push(`Untranslated nav tabs in Chinese: ${checks.zh.latinOnlyLabels.join(', ')}`)
+    if (checks.zh.nav[0] !== '首页') problems.push(`Chinese nav is wrong: ${checks.zh.nav.join(', ')}`)
+    if (checks.zh.untranslatedNav.length > 0) {
+      problems.push(`Untranslated nav labels in Chinese: ${checks.zh.untranslatedNav.join(', ')}`)
     }
     if (!checks.zh.hasChinese) problems.push('Chinese mode shows no Chinese text at all')
 
-    /* ---------- 2. English ---------- */
+    /* ---------------- back to English ---------------- */
     await setLang('en')
-    checks.en = {
-      docLang: document.documentElement.lang,
-      navProjects: $$('.topbar .tab')[0]?.textContent.trim(),
-    }
-    if (checks.en.navProjects !== 'Projects') {
-      problems.push(`English nav tab wrong: "${checks.en.navProjects}"`)
-    }
-    if (checks.en.docLang !== 'en') {
-      problems.push(`document lang not updated for English: ${checks.en.docLang}`)
-    }
+    checks.en = { nav: navLabels(), title: $('.head-main h1')?.textContent.trim() }
+    if (checks.en.nav[0] !== 'Home') problems.push(`English nav is wrong: ${checks.en.nav.join(', ')}`)
 
-    /* ---------- 3. the header control itself works ---------- */
-    const btn = langButton()
-    checks.langButtonPresent = Boolean(btn)
-    if (!btn) {
-      problems.push('Language switch button not found in the header')
-    } else {
-      const before = btn.textContent.trim()
-      btn.click()
-      const flipped = await until(() => langButton()?.textContent.trim() !== before)
-      checks.buttonToggles = flipped
-      if (!flipped) problems.push('Clicking the language button did not switch the language')
-      await setLang('en')
-    }
-
-    /* ---------- 4. key screens translate, not just the header ---------- */
-    await setLang('zh')
-    clickTabIfNeeded('从信息源新建')
-    await until(() => text().includes('从信息源新建项目'))
-    checks.draftZh = {
-      heading: $$('h1')[0]?.textContent.trim(),
-      sourceHeading: $$('.section-title')[0]?.textContent.trim(),
-    }
-    if (!/从信息源新建/.test(checks.draftZh.heading ?? '')) {
-      problems.push(`Draft heading not translated: "${checks.draftZh.heading}"`)
-    }
-
-    clickTabIfNeeded('看板')
-    await until(() => $$('.task-card').length > 0)
-    checks.boardZh = {
-      panelTitle: $$('.task-detail .section-title')[0]?.textContent.trim(),
-      statusOption: $$('.task-card select option')[0]?.textContent.trim(),
-      kindBadge: $$('.task-card .badge')[0]?.textContent.trim(),
-    }
-    if (checks.boardZh.statusOption !== '待办') {
-      problems.push(`Status option not translated: "${checks.boardZh.statusOption}"`)
-    }
-    if (checks.boardZh.kindBadge !== '个人') {
-      problems.push(`Task kind badge not translated: "${checks.boardZh.kindBadge}"`)
-    }
-
-    /* ---------- 5. switching back leaves no stale chrome ---------- */
-    await setLang('en')
-    clickTabIfNeeded('Board')
-    await until(() => $$('.task-card').length > 0)
-    // Header labels must be pure English; only user content may contain Chinese.
-    const headerLatin = $$('.topbar .tab').every((t) => /^[A-Za-z ]+$/.test(t.textContent.trim()))
-    checks.headerLatinAfterSwitchBack = headerLatin
-    if (!headerLatin) problems.push('Header did not return to English')
-
-    /* ---------- 6. the choice is persisted ---------- */
-    const persisted = JSON.parse(localStorage.getItem('eventflow.state.v1') ?? '{}')
-    checks.persistedLang = persisted.lang
-    if (persisted.lang !== 'en') {
-      problems.push(`Language choice was not persisted (stored: ${persisted.lang})`)
-    }
-
-    /* ---------- 6b. no interpolated object leaked into the interface ---------- */
+    /* ---------------- no interpolated object, no identity label ---------------- */
     // A Bilingual `{ zh, en }` interpolated into a template string renders as
-    // "[object Object]". That shipped once, in the user-group toast, so the toast
-    // is actually triggered here rather than trusting that no code path does it.
-    const scanForObjectLeak = () => (text().match(/\[object Object\]/g) ?? []).length
-
-    // Trigger the toast by applying a user group, the path that leaked.
-    const groupBtn = $$('.topbar .btn').find((b) => /User group|用户群/.test(b.textContent))
-    groupBtn?.click()
-    await wait(400)
-    const option = $$('.scenario-item')[1] ?? $$('.scenario-item')[0]
-    option?.click()
-    await until(() => Boolean($('.toast')), 4000)
-    checks.toastText = ($('.toast')?.innerText ?? '').slice(0, 140)
-    await wait(300)
-
-    checks.objectLeakVisible = scanForObjectLeak()
-    if (checks.objectLeakVisible > 0) {
-      problems.push(
-        `"[object Object]" is visible in the interface (${checks.objectLeakVisible}×), toast was: ${checks.toastText}`,
-      )
+    // "[object Object]". The sidebar now shows only a name: no member switcher and
+    // no role text, because a person's role changes from project to project.
+    checks.userCard = ($('[data-guide="user-card"]')?.innerText ?? '').replace(/\s+/g, ' ').trim()
+    checks.noSwitchControl = !$('.user-switch select') && !$('[data-guide="user-switch"]')
+    if (!checks.userCard) problems.push('The signed-in person is not shown')
+    if (!checks.noSwitchControl) problems.push('The member switch control is still on screen')
+    checks.objectLeak = (text().match(/\[object Object\]/g) ?? []).length
+    if (checks.objectLeak > 0) {
+      problems.push(`"[object Object]" is visible in the page (account card was: ${checks.userCard})`)
     }
-    // Close the toast so it cannot pollute later assertions.
     $('.toast button')?.click()
     await wait(300)
 
-    /* ---------- 7. text density ---------- */
-    const notesBtn = () =>
-      $$('.topbar .btn').find((b) => /^(Notes|说明)$/.test(b.textContent.trim()))
+    /* ---------------- the choice is persisted ---------------- */
+    await setLang('zh')
+    const stored = JSON.parse(localStorage.getItem('eventflow.v4') ?? '{}')
+    checks.persistedLang = stored.lang
+    if (stored.lang !== 'zh') problems.push(`Language choice was not persisted (stored: ${stored.lang})`)
 
-    const visibleVerbose = () =>
-      $$('[data-verbose]').filter((el) => el.offsetParent !== null && el.clientHeight > 0).length
-
-    if (!notesBtn()) {
-      problems.push('Density control ("Notes") not found in the header')
-    } else {
-      // Default is terse: explanatory layers must be hidden.
-      const app = $('.app')
-      checks.densityDefault = app?.getAttribute('data-density')
-      checks.verboseVisibleInTerse = visibleVerbose()
-      if (checks.densityDefault !== 'terse') {
-        problems.push(`Density should default to terse, got "${checks.densityDefault}"`)
-      }
-      if (checks.verboseVisibleInTerse > 0) {
-        problems.push(
-          `${checks.verboseVisibleInTerse} explanatory block(s) still visible in terse mode`,
-        )
-      }
-
-      // Turning notes on must reveal them.
-      notesBtn().click()
-      await until(() => $('.app')?.getAttribute('data-density') === 'full')
-      checks.verboseVisibleInFull = visibleVerbose()
-      if (checks.verboseVisibleInFull === 0) {
-        problems.push('Turning the notes on revealed no explanatory text')
-      }
-
-      // And back off again.
-      notesBtn().click()
-      await until(() => $('.app')?.getAttribute('data-density') === 'terse')
-      checks.verboseVisibleAfterToggleBack = visibleVerbose()
-      if (checks.verboseVisibleAfterToggleBack > 0) {
-        problems.push('Turning the notes off did not hide the explanatory text again')
-      }
+    /* ---------------- statuses translate, stored values do not ---------------- */
+    // Only presentation text changes; the stored status stays `in_progress`.
+    $$('.nav-item').find((b) => /团队/.test(b.textContent)).click()
+    await until(() => Boolean($('[data-guide="team-overview"]')), 5000)
+    // The breakdown is collapsed until asked for.
+    $('[data-guide="toggle-details"]')?.click()
+    await until(() => Boolean($('[data-guide="task-status-list"]')))
+    checks.zhStatusLabels = $$('[data-guide="task-status-list"] .badge').map((b) => b.textContent.trim())
+    checks.zhHasTranslatedStatus = checks.zhStatusLabels.some((l) =>
+      /已完成|进行中|待办|被阻塞|有风险/.test(l),
+    )
+    if (!checks.zhHasTranslatedStatus) {
+      problems.push(`Status labels did not translate: ${checks.zhStatusLabels.join(', ')}`)
+    }
+    const after = JSON.parse(localStorage.getItem('eventflow.v4') ?? '{}')
+    const statuses = [...new Set((after.projects ?? []).flatMap((p) => p.tasks.map((t) => t.status)))]
+    checks.storedStatuses = statuses
+    if (!statuses.every((s) => /^[a-z_]+$/.test(s))) {
+      problems.push('Switching language changed the stored status values')
     }
 
+    await setLang('en')
     return JSON.stringify({ checks, problems }, null, 2)
   } catch (err) {
     problems.push(`script error: ${String(err && err.message ? err.message : err)}`)

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="docx-page-size" content="A4">
+<title>EventFlow 系统评估计划</title>
+<style>
+:root {
+  --ff-body: "SimSun", "宋体", "Microsoft YaHei", serif;
+  --ff-head: "Microsoft YaHei", "微软雅黑", "SimSun", sans-serif;
+  --ff-mono: "Consolas", "Courier New", monospace;
+  --fs-h1: 15pt;
+  --fs-h2: 13pt;
+  --fs-h3: 12pt;
+  --fs-body: 12pt;
+  --fs-table: 12pt;
+  --fs-small: 12pt;
+  --fw-bold: 700;
+  --fw-semi: 600;
+  --lh-body: 1.55;
+  --color-primary: #1A56A0;
+  --color-text: #1B2030;
+  --color-muted: #4A5160;
+  --color-border: #C9D2DE;
+  --color-band: #EEF4FB;
+  --color-code-bg: #F5F7FA;
+  --spacing-paragraph: 0.5em;
+  --spacing-table: 0.8em;
+  --page-content-width: 15.6cm;
+}
+body {
+  max-width: var(--page-content-width);
+  margin-left: auto;
+  margin-right: auto;
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+}
+@page {
+  margin: 2.54cm 2.6cm 2.54cm 3.17cm;
+  @bottom-center { content: counter(page); }
+}
+@page cover {
+  @bottom-center { content: none; }
+}
+section[role="cover"] { page: cover; }
+h1 {
+  font-family: var(--ff-head);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-bold);
+  color: var(--color-primary);
+  margin-top: 1.4em;
+  margin-bottom: 0.6em;
+}
+h2 {
+  font-family: var(--ff-head);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-semi);
+  color: var(--color-text);
+  margin-top: 1.2em;
+  margin-bottom: 0.5em;
+}
+h3 {
+  font-family: var(--ff-head);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-semi);
+  color: var(--color-text);
+  margin-top: 1em;
+  margin-bottom: 0.4em;
+}
+p {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  margin-top: 0.3em;
+  margin-bottom: var(--spacing-paragraph);
+}
+ul, ol {
+  margin-top: 0.3em;
+  margin-bottom: var(--spacing-paragraph);
+  padding-left: 2em;
+}
+li { font-size: var(--fs-body); line-height: var(--lh-body); margin-bottom: 0.25em; }
+.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.4em;
+  margin-bottom: var(--spacing-table);
+  font-family: var(--ff-body);
+  font-size: var(--fs-table);
+  line-height: 1.45;
+}
+.doc-table th {
+  background: var(--color-band);
+  color: var(--color-text);
+  font-family: var(--ff-head);
+  font-weight: var(--fw-semi);
+  border: 1px solid var(--color-border);
+  padding: 4pt 6pt;
+  text-align: left;
+}
+.doc-table td {
+  border: 1px solid var(--color-border);
+  padding: 4pt 6pt;
+  vertical-align: top;
+}
+.icode {
+  font-family: var(--ff-mono);
+  font-size: 12pt;
+  color: var(--color-muted);
+}
+.codeblock {
+  font-family: var(--ff-mono);
+  font-size: 12pt;
+  line-height: 1.5;
+  background: var(--color-code-bg);
+  border: 1px solid var(--color-border);
+  padding: 8pt 10pt;
+  margin-top: 0.4em;
+  margin-bottom: var(--spacing-table);
+  white-space: pre-wrap;
+}
+.callout {
+  background: var(--color-band);
+  border: 1px solid var(--color-border);
+  padding: 6pt 10pt;
+  margin-top: 0.4em;
+  margin-bottom: var(--spacing-paragraph);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  text-indent: 0;
+}
+.cover-page { text-align: left; padding-top: 120pt; }
+.cover-title {
+  font-family: var(--ff-head);
+  font-size: 30pt;
+  font-weight: var(--fw-bold);
+  color: var(--color-text);
+  text-align: center;
+  margin-bottom: 36pt;
+  text-indent: 0;
+}
+.cover-rule {
+  border-top: 2.5pt solid var(--color-primary);
+  width: 40%;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 36pt;
+}
+.cover-meta {
+  font-size: var(--fs-small);
+  color: var(--color-muted);
+  text-align: center;
+  line-height: 1.8;
+  text-indent: 0;
+  margin-bottom: 0.2em;
+}
+.toc-title {
+  font-family: var(--ff-head);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-bold);
+  color: var(--color-text);
+  text-align: center;
+  text-indent: 0;
+  margin-bottom: 1em;
+}
+.doc-toc ol { list-style: none; padding-left: 0.5em; margin: 0; }
+.doc-toc li { font-size: var(--fs-body); line-height: 2; text-indent: 0; }
+.doc-toc a { color: var(--color-text); text-decoration: none; }
+</style>
+</head>
+<body>
+<section role="cover">
+  <div class="cover-page">
+    <p class="cover-title">EventFlow 系统评估计划</p>
+    <div class="cover-rule"></div>
+    <p class="cover-meta">版本：v1.2 ｜ 修订日期：2026-11-27 ｜ 修订说明：v1.1 合并纸模教师评估意见（§1.0 对照、G4、§2.3 链路审计、Q-design、§3.4 分解指标、§5.1 功能×反馈矩阵、B6 基线）；v1.2 对齐课程 Evaluation 七步法（§0 映射表、§4.3 participants、§4.4 apparatus、§5.2 表现数据采集、D7 报告五段式） ｜ 适用对象：EventFlow（团队协作任务管理 Web 应用，本地演示 + 云端生产双模式）</p><p class="cover-meta">执行位置：<span class="icode">eventflow.app.workbuddy.host</span>（生产实例）与本地 dev/preview（回归实例）</p><p class="cover-meta">输入依据：纸模阶段教师评估意见（四条主要批评，已在 §1.0 逐条转化为本计划的评估承诺）</p>
+  </div>
+  <p style="font-size:1pt; line-height:1pt;"> </p>
+</section>
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="section-1">0. 与课程 Evaluation 框架的对应（七步法 → 本计划章节）</a></li><li><a href="section-2">1.0 与纸模评估的关系（教师意见 → 本轮对策）</a></li><li><a href="section-3">1. 评估目标、范围与关键问题</a></li><li><a href="section-7">2. 核心功能与使用场景梳理（评估对象清单）</a></li><li><a href="section-12">3. 指标设计（定量 + 定性）</a></li><li><a href="section-18">4. 测试数据集与任务样例</a></li><li><a href="section-23">5. 评估流程</a></li><li><a href="section-26">6. 基线方案（与什么比）</a></li><li><a href="section-27">7. 结果分析方法</a></li><li><a href="section-28">8. 风险与边界条件</a></li><li><a href="section-29">9. 实施节奏、责任分工、交付物</a></li><li><a href="section-33">10. 需要你补充确认的关键信息</a></li><li><a href="section-34">附录 A：E2E 断言样例（可直接转 check 脚本）</a></li><li><a href="section-35">附录 B：评估数据清理清单（结项执行）</a></li>
+  </ol>
+</nav>
+<p style="font-size:1pt; line-height:1pt;"> </p>
+</section>
+<section role="body" data-page-restart="1">
+<p style="text-indent:2em;">版本：v1.2 ｜ 修订日期：2026-11-27 ｜ 修订说明：v1.1 合并纸模教师评估意见（§1.0 对照、G4、§2.3 链路审计、Q-design、§3.4 分解指标、§5.1 功能×反馈矩阵、B6 基线）；v1.2 对齐课程 Evaluation 七步法（§0 映射表、§4.3 participants、§4.4 apparatus、§5.2 表现数据采集、D7 报告五段式） ｜ 适用对象：EventFlow（团队协作任务管理 Web 应用，本地演示 + 云端生产双模式） 执行位置：<span class="icode">eventflow.app.workbuddy.host</span>（生产实例）与本地 dev/preview（回归实例） 输入依据：纸模阶段教师评估意见（四条主要批评，已在 §1.0 逐条转化为本计划的评估承诺）</p>
+<h1 id="section-1">0. 与课程 Evaluation 框架的对应（七步法 → 本计划章节）</h1>
+<p style="text-indent:2em;">课程文件对 Evaluation 的定义七步，本计划逐步落位，写报告时按此顺序组织章节：</p>
+<table class="doc-table"><thead><tr><th>课程步骤</th><th>要求</th><th>本计划落点</th></tr></thead><tbody><tr><td>1 setup study goal &amp; research questions</td><td>明确用户评估要发现什么</td><td>§1.1 目标 G1–G4 + §1.3 关键问题 KQ1–KQ9</td></tr><tr><td>2 design a user study plan (quantitative or qualitative)</td><td>定量与定性两种设计都要有</td><td>§3 指标设计（定量 §3.1–3.4 / 定性 §3.3）+ §5 流程</td></tr><tr><td>3 choose participants, apparatus, and tasks</td><td>被试、设备/环境、任务三件套</td><td>被试 §4.3、设备 §4.4、任务 §2.2 与 §5.1</td></tr><tr><td>4 conduct the user study</td><td>执行规程</td><td>§5 流程六步 + §5.1 功能×反馈矩阵</td></tr><tr><td>5 collect user performance data</td><td>表现数据采集</td><td>§3 各指标即采集清单：任务时长、成功率、错误计数、SUS 量表分、卡死点日志、访谈录音转写</td></tr><tr><td>6 analyze the data</td><td>分析方法</td><td>§7（置信区间、归因树、三角交叉、严重度分级）</td></tr><tr><td>7 discuss the conclusion</td><td>结论讨论</td><td>§9 交付物 D7 报告 + §1.0 教师意见回应专节</td></tr></tbody></table>
+<div class="callout">呈现口径（课程原话）："Evaluation present the usability study (goal, participants, apparatus, evaluation methods and procedures), and discuss the results." —— D7 总结报告的评估章节按 <strong>goal → participants → apparatus → methods &amp; procedures → results &amp; discussion</strong> 五段式撰写，本节即为该五段的本体索引。</div>
+<h1 id="section-2">1.0 与纸模评估的关系（教师意见 → 本轮对策）</h1>
+<p style="text-indent:2em;">纸模评审结论：需求映射清晰、低保真选型合理，但"详细设计未充分回应需求"。四条核心批评与本计划的对应处置：</p>
+<table class="doc-table"><thead><tr><th>#</th><th>教师批评（纸模）</th><th>本轮对策（可运行原型上直接验证）</th><th>落点章节</th></tr></thead><tbody><tr><td>C1</td><td>未解释任务如何分解、顺序如何确定；"展示生成的任务列表不等于解决分解问题"</td><td>新增 G4 目标：分解链路<strong>可解释、可纠正</strong>——评"系统依据什么产出子任务/依赖/顺序"（提示词与解析规则审计 + 依据溯源率指标），而非只评产出结果</td><td>§2.3、§3.4</td></tr><tr><td>C2</td><td>未明确低保真原型要回答的设计问题（用户能否理解 AI 建议、能否纠正不合适步骤、能否识别依赖）</td><td>把这三个问题升级为本轮<strong>必答问题清单 Q-design</strong>，用交互任务直接测量（而非问卷猜）</td><td>§2.4、§3.4</td></tr><tr><td>C3</td><td>未说明用户输入如何转成可用提示词，未演示信息缺失/步骤冲突/结果不可行时的反馈</td><td>评估对象扩入提示词组装链与三类异常反馈的呈现完备率（系统已有 stale 冲突、deadlineCorrected、invalidDates 等实现，逐一实测）</td><td>§2.3、§3.4</td></tr><tr><td>C4</td><td>测试太简单（只查"能否跟随流程找到入口"）；应针对每项主要功能收集反馈：生成计划、编辑步骤、复用旧计划、管理团队依赖、查看风险预警</td><td>人的评估改为<strong>功能 × 反馈矩阵</strong>：五项教师点名功能逐项有任务、有指标、有访谈题，见 §5.1 矩阵</td><td>§5.1、§3.3</td></tr></tbody></table>
+<div class="callout">定位说明：纸模回答的是"界面与流程方向对不对"；本轮在可运行系统上回答 C1–C3 指出的"分解逻辑成不成立、异常反馈够不够、纠正机制能不能用"——这正是教师评语结尾"未来应优先 AI 处理逻辑与核心功能的用户验证，而非堆功能"的直接落实。</div>
+<h1 id="section-3">1. 评估目标、范围与关键问题</h1>
+<h2>1.1 目标（四条主线，含教师意见转化的 G4）</h2>
+<table class="doc-table"><thead><tr><th>#</th><th>目标</th><th>判定口径（通过线）</th></tr></thead><tbody><tr><td>G1</td><td><strong>正确性</strong>：核心业务链路（创建任务 → 分配 → 状态流转 → 审批 → 统计）在真实并发/多账号下数据无错误</td><td>全量逻辑测试 + 10 组 UI 检查通过率 100%；权限越界用例通过数 = 拦截数（漏网 = 0）</td></tr><tr><td>G2</td><td><strong>可用性</strong>：首次使用者能在无培训条件下 10 分钟内完成"粘贴邮件 → 生成计划 → 分配任务"完整闭环</td><td>任务成功率 ≥ 80%，主观负荷 SUS ≥ 70，卡死点（放弃/求助）≤ 1 处/人</td></tr><tr><td>G3</td><td><strong>AI 功能质量</strong>：从真实需求邮件到任务框架的转换结果达到"可直接编辑使用"水平</td><td>步骤召回 ≥ 0.85、精确 ≥ 0.80、循环依赖率 = 0、截止日正确率 ≥ 0.90（详见 §3.2 定义）</td></tr><tr><td>G4</td><td><strong>分解逻辑可解释、可纠正</strong>（回应教师 C1）：系统说得出"为什么这样拆、这样排"，用户改得动且不引入新错误</td><td>依据溯源率 ≥ 0.9（每个步骤可指认输入依据或标为推断）；用户纠错成功率 ≥ 0.9 且纠错后依赖图合法率 100%（详见 §3.4）</td></tr></tbody></table>
+<h2>1.2 范围</h2>
+<p style="text-indent:2em;"><strong>纳入（In scope）</strong></p>
+<ul><li>四大视图：今日（Home）、个人（Personal）、团队（Team）、历史（History）</li><li>三条创建链路：模板匹配、AI 邮件/文本解析（含框架确认编辑）、从历史复用</li><li>云模式账号体系：邮箱验证码注册、密码登录、WorkBuddy OAuth、强制显示名、改名（含唯一性）</li><li>变更申请审批流（申请 → 批准/驳回 → 冲突检测"请求后已变动"）</li><li>跨标签页/跨账号同步（storage 事件 + 云端刷新）</li><li>双语界面（856 键中英对照）、无障碍（对比度/焦点/role）、动效降级（prefers-reduced-motion）</li><li>性能：首屏加载、同步写延迟、AI 分析端到端耗时</li><li>安全边界：RLS 行级权限、防伪造 owner、重名抢占（唯一索引竞态）</li></ul>
+<p style="text-indent:2em;"><strong>排除（Out of scope）</strong>——本轮不评，列入后续</p>
+<ul><li>移动端原生体验（仅验证 768px 以下不破版）</li><li>支付、通知推送、离线 PWA（系统本身未实现）</li><li>云服务商本身的 SLA / 数据备份恢复演练</li><li>与 Notion/Trello 等外部产品的功能覆盖对比（只作定性参照，不做逐项打分）</li></ul>
+<h2>1.3 关键评估问题（Key Questions）</h2>
+<p style="text-indent:2em;">KQ1 数据一致性：两个窗口同时操作同一任务，最终状态是否等于后写者且无脏读？RLS 是否挡住所有伪造请求（改 owner_id、代写他人 profile、跨项目读）？ KQ2 AI 可用性边界：什么样的邮件（长度、多项目混杂、隐含时间、口语化）会让解析显著劣化？降级到本地解析后结果是否仍可接受？ KQ3 首次路径断裂点：强制取名、验证码、双登录方式（邮箱码 vs WorkBuddy OAuth）这条注册链上，真实用户在哪一步最容易流失或误解？ KQ4 文案歧义残留：上一轮修了 14 条，剩余全部小字（含错误态、空态、加载态）是否还有误导？ KQ5 性能底线：云模式下每次写操作的同步延迟分布、首屏 JS 体积与可交互时间是否达到可演示水准？ KQ6 权限心智：普通成员能否正确预测"我这条修改是即时生效还是走审批"？ KQ7（教师 C1）分解依据：系统从用户输入中提取哪些信息来决定子任务、依赖、优先级与顺序？这条链路在代码与界面提示中能否被追踪、被验证？ KQ8（教师 C2）三个设计问题的答案：用户能否理解 AI 建议、能否纠正不合适的步骤、能否从界面识别任务依赖——在真实交互界面上各答一次（不靠问卷自评）。 KQ9（教师 C3）异常反馈完备性：信息缺失（无截止日/空字段）、步骤冲突（循环依赖）、结果不可行（超工时/过期日期）三类情形，系统是否每次都给出可行动的反馈？</p>
+<h1 id="section-7">2. 核心功能与使用场景梳理（评估对象清单）</h1>
+<h2>2.1 功能矩阵（评估单元 = F1–F14）</h2>
+<table class="doc-table"><thead><tr><th>ID</th><th>功能</th><th>关键实现点</th><th>主要风险面</th></tr></thead><tbody><tr><td>F1</td><td>注册/登录</td><td>邮箱 OTP、密码、OAuth 回跳（?code= 单次性）、boot 会话恢复</td><td>回跳丢 session、重复消费 code</td></tr><tr><td>F2</td><td>显示名双门</td><td>首次登录强制、侧栏改名、大小写不敏感唯一、DB 唯一索引兜底</td><td>并发抢同名、登录覆写已选名</td></tr><tr><td>F3</td><td>粘贴文本创建（AI）</td><td>四阶段进度、glm-4-flash、超时降级本地解析</td><td>模型抖动、降级不透明</td></tr><tr><td>F4</td><td>框架确认编辑</td><td>步骤增删/拖拽排序/依赖重映射、日期日历选择器、手填截止日</td><td>拖拽后依赖索引错位、假日期</td></tr><tr><td>F5</td><td>模板匹配创建</td><td>similarity 匹配、空槽位可补</td><td>错配模板</td></tr><tr><td>F6</td><td>历史复用</td><td>来源标记、跨项目复制</td><td>复制丢依赖</td></tr><tr><td>F7</td><td>任务状态流转</td><td>5 态、组织者/执行人可改、环形进度联动</td><td>越权改状态</td></tr><tr><td>F8</td><td>变更申请审批</td><td>diff → pending → 批准应用/驳回、stale 冲突标记</td><td>批准覆盖更新版本</td></tr><tr><td>F9</td><td>团队视图</td><td>任务地图、风险列表、成员分配、请求区</td><td>可见性泄漏（非成员可见）</td></tr><tr><td>F10</td><td>个人视图</td><td>日程、工时分布、依赖分析、项目折叠</td><td>空态误读</td></tr><tr><td>F11</td><td>今日视图</td><td>日程卡、进行中项目环、收藏</td><td>跨日边界</td></tr><tr><td>F12</td><td>跨端同步</td><td>storage 事件 ping、手动 Sync now、写失败横幅+重试</td><td>静默丢写</td></tr><tr><td>F13</td><td>双语 i18n</td><td>856 键、切换即时、插值参数</td><td>漏键裸显 key</td></tr><tr><td>F14</td><td>视觉无障碍</td><td>玻璃登录卡、环形图、toast 动效、对比度审计</td><td>透明层可读性、动画敏感</td></tr></tbody></table>
+<h2>2.2 使用场景脚本（评估用 E2E 任务，S1–S8）</h2>
+<p style="text-indent:2em;">S1 新用户注册闭环：拿到分享链接 → 邮箱验证码注册 → 强制取名（撞名被拒 1 次）→ 进主界面。 S2 组织者建项目：粘贴一封 300–600 词真实需求邮件 → AI 框架 → 编辑 2 处（改一个日期、拖一个步骤）→ 确认生成计划 → 团队视图出现环形进度 &lt;100%。 S3 成员认领与执行：成员 B 登录 → 看到团队项目 → 自认领任务 → 改状态"进行中→完成" → 组织者视图进度环与计数同步更新。 S4 变更申请全流程：成员 B 对组织者任务提交修改申请 → 组织者批准 → 字段生效且带 "(via request)" 标记；再做一次申请 → 期间组织者手改同一字段 → 申请显示 stale → 批准时冲突提示。 S5 越权探测：成员 C（非项目成员）直接访问该项目 id、尝试改 owner_id 写库、尝试改他人 profile——预期全部被 RLS/逻辑拒绝。 S6 降级路径：断网/模型超时下走 F3 → 本地解析出框架 → 结果标注"本地解析生成" → 可正常保存。 S7 双窗口并发：A、B 两窗口同开一项目，A 删任务同时 B 改其状态 → 无幽灵数据、B 得到明确失败反馈。 S8 双语与无障碍走查：中途切换中英 → 全视图无裸 key、无方向错乱；键盘 Tab 走完 S2 主链路，焦点顺序与可见焦点正常。</p>
+<h2>2.3 AI 处理链路审计（教师 C1/C3 的直接对象，先于用户测试完成）</h2>
+<p style="text-indent:2em;">评估前先对代码与界面做一次白盒走查，产出"分解依据说明书"一节进 D3 报告——教师批评"报告没有解释系统依据什么分解"，评估版报告必须补上：</p>
+<ol><li><strong>输入 → 提示词转换</strong>：记录 <span class="icode">粘贴文本 → 清洗/降噪 → prompt 组装（角色、输出 schema、few-shot 约束）→ 模型 → 解析校验 → 框架</span> 全链，标出每一环节丢弃/改写了什么信息；</li><li><strong>四要素的决定机制</strong>：子任务（模型抽取 + 白名单校验）、依赖（显式 dependsOn + 拖拽重映射函数）、顺序（列表序即执行序 + 依赖排序校验）、截止日（原文短语抽取 deadlinePhrase → 日期换算 → 无则假定并标注）各自来源与兜底；</li><li><strong>三类异常的实现与呈现核对</strong>（对应 KQ9）：信息缺失（understand.noDeadline、framework.error.goal/steps 字段级标红）、步骤冲突（task.loopRefused 防环置灰）、不可行（invalidDates 拒收、unscheduledHours 工时告警、deadlineCorrected 修正提示）——每条既测<strong>能触发</strong>，也测<strong>说人话</strong>（用户能否根据提示完成自救）。</li></ol>
+<h2>2.4 必答设计问题清单 Q-design（教师 C2 的三个问题）</h2>
+<table class="doc-table"><thead><tr><th>问题</th><th>测量任务</th><th>判定</th></tr></thead><tbody><tr><td>DQ1 用户能否理解 AI 建议的含义与来源</td><td>S2 框架出现后，请被试指认"哪一步是邮件里直接写的、哪一步是系统补的"</td><td>指认正确 ≥ 70%，且界面确有可支撑该判断的标注（deadlinePhrase/假定标记）</td></tr><tr><td>DQ2 用户能否纠正不合适的步骤</td><td>给定 3 处植入问题（一步幻觉、一处依赖反、一处日期错），请被试全部修复</td><td>3/3 修复成功（用界面自带编辑/拖拽，不删重建）</td></tr><tr><td>DQ3 用户能否识别任务依赖</td><td>看任务地图/详情回答"做完 A 才能做 B 吗""C 卡住会影响谁"</td><td>两问全对 ≥ 75% 被试</td></tr></tbody></table>
+<h1 id="section-12">3. 指标设计（定量 + 定性）</h1>
+<h2>3.1 定量指标（系统层）</h2>
+<table class="doc-table"><thead><tr><th>指标</th><th>定义/测量方法</th><th>目标</th><th>数据源</th></tr></thead><tbody><tr><td>回归通过率</td><td><span class="icode">npm test</span> 逻辑用例 + <span class="icode">check:ui</span> 10 组</td><td>100%</td><td>CI 本地跑</td></tr><tr><td>E2E 任务成功率</td><td>S1–S8 由被试完成的比例</td><td>≥ 80%</td><td>观察记录表</td></tr><tr><td>首次闭环时长</td><td>打开链接 → 首个团队项目出现，中位数</td><td>≤ 10 min</td><td>计时</td></tr><tr><td>写同步延迟 P95</td><td>UI 操作 → 另一窗口显示（手动 Sync 口径另记）</td><td>≤ 3 s</td><td>CDP 双窗口时间戳差</td></tr><tr><td>AI 端到端耗时 P50/P95</td><td>提交文本 → 框架渲染</td><td>P50≤15 s, P95≤30 s</td><td>analysis-elapsed 埋点</td></tr><tr><td>权限拦截率</td><td>S5 攻击向量中实际被拒数 / 设计攻击向量数（共 12 条）</td><td>= 100%</td><td>注入式请求 + 断言</td></tr><tr><td>重名竞态正确率</td><td>双窗口同时提交同名注册，成功且存活 1 条 / 实验组数（10 组）</td><td>= 100%</td><td>profiles 表核验</td></tr><tr><td>首屏可交互</td><td>DOMContentLoaded → 可点登录，Lighthouse 口径</td><td>≤ 2.5 s (4G)</td><td>Lighthouse CI</td></tr><tr><td>主包体积</td><td>gzip 后 index JS</td><td>≤ 300 KB</td><td>build 报告</td></tr><tr><td>对比度达标率</td><td>audit-contrast 扫描节点（正文 &lt;4.5:1、大字 &lt;3:1 记失败）</td><td>≥ 98%</td><td>现有审计脚本</td></tr><tr><td>i18n 覆盖率</td><td>双字典键集合完全相等 + 运行期无裸 key（正则 <span class="icode">[a-z]+\.[a-zA-Z]+</span> 出现在可见文本）</td><td>键集 100% 相等，裸 key 0</td><td>现有 check-i18n + 页面扫描</td></tr></tbody></table>
+<h2>3.2 定量指标（AI 质量层，基于 §4 标注集）</h2>
+<ul><li><strong>步骤召回率 R</strong> = 命中标注关键步骤数 / 标注关键步骤数（语义匹配：动作对象一致即命中）</li><li><strong>步骤精确率 P</strong> = 有效步骤数 / 模型产出步骤数（幻觉步骤计无效）</li><li><strong>F1</strong> = 2PR/(P+R)，主指标；通过线 F1 ≥ 0.82</li><li><strong>截止日正确率</strong>：解析日期 == 标注日期 / 有明确截止日的样本数（≥ 0.90）；"假定日期"必须带假定标注（标注率 = 100%）</li><li><strong>依赖合法性</strong>：产出框架中循环依赖出现率 = 0；依赖指向不存在步骤 = 0</li><li><strong>降级一致率</strong>：断网重跑同一样本，本地解析成功率（产出非空合法框架）≥ 0.9</li><li><strong>可编辑性评分</strong>：被试对框架"无需大改即可用"的 5 级 Likert ≥ 4.0</li></ul>
+<h2>3.3 定性指标</h2>
+<ul><li><strong>SUS 系统可用性量表</strong>（10 题，标准计分）：目标均分 ≥ 70，&lt;68 触发可用性整改项</li><li><strong>任务后访谈 5 题</strong>（半结构）：最难的一步？预期之外发生的事？"申请修改 vs 直接改"的理解？降级提示是否看懂？会不会下周还用？</li><li><strong>卡死点日志</strong>：被试停顿 &gt;60 s 或点错 &gt;3 次的位置，按 F1–F14 归因计数</li><li><strong>文案歧义清单</strong>：走查全部 hint/小字（沿用 §上轮 14 条的判定法），新发现每条按 严重/一般/轻微 分级</li><li><strong>信任度探针</strong>：S4 后询问被试"你觉得申请什么时候生效"，正确表述率 ≥ 90%（对应 KQ6）</li></ul>
+<h2>3.4 定量指标（分解逻辑层，回应教师 C1/C3）</h2>
+<table class="doc-table"><thead><tr><th>指标</th><th>定义/测量</th><th>目标</th></tr></thead><tbody><tr><td>依据溯源率</td><td>产出框架中可指认来源的步骤数（原文直接有/原文短语支撑/显式标注"系统推断"）/ 总步骤数</td><td>≥ 0.90</td></tr><tr><td>假定标注率</td><td>系统补的截止日期/归属中实际带标注的比例</td><td>= 100%（漏标即 S1 缺陷）</td></tr><tr><td>用户纠错成功率</td><td>Q-design DQ2 植入问题的界面内修复数 / 3</td><td>≥ 0.9（被试均值）</td></tr><tr><td>纠错后图合法率</td><td>被试编辑（含拖拽重排）后保存的框架，无循环、无悬空依赖的比例</td><td>= 100%（防重映射函数回归）</td></tr><tr><td>异常反馈行动率</td><td>KQ9 三类异常触发后，被试不看帮助独立完成自救的比例（录屏判定）</td><td>≥ 0.8</td></tr><tr><td>提示词链完整性</td><td>§2.3 审计清单逐项"实现存在且界面可达"计数</td><td>15/15 项</td></tr></tbody></table>
+<h2>3.5 指标与教师四批评的覆盖对照</h2>
+<p style="text-indent:2em;">C1 → G4 + §2.3 审计 + §3.4 溯源/纠错四指标；C2 → Q-design 三问全有测量任务与判定线；C3 → KQ9 + 异常行动率 + 提示词链完整性；C4 → §5.1 功能×反馈矩阵。任何一列空转即评审本计划不通过。</p>
+<h1 id="section-18">4. 测试数据集与任务样例</h1>
+<h2>4.1 AI 解析标注集（D-AI，30 封）</h2>
+<p style="text-indent:2em;">来源与配比（真实优先，脱敏改写）：</p>
+<ul><li>12 封：历史会话/课程协作中真实出现过的需求邮件（改写脱敏）</li><li>10 封：模板变体（同一骨架换主题：搬家筹备、社团招新、课程作业、旅行计划）</li><li>6 封：对抗样例——①无明确截止日 ②"下下周三之前"口语相对时间 ③两项目混在一封 ④纯长文无列表 ⑤中英混杂 ⑥含删除线/反转需求（"先不做 X，改成 Y"）</li><li>2 封：超长样例（&gt;1200 词）压边界</li></ul>
+<p style="text-indent:2em;">每封的标注格式（gold JSON，与被试所见模型 schema 一致）：</p>
+<pre class="codeblock">{
+  "id": "AI-07",
+  "email": "…原文…",
+  "gold": {
+    "goal": "完成社团招新摆摊",
+    "deadline": "2026-12-05",
+    "deadlineSource": "explicit|assumed|absent",
+    "steps": [
+      {"name": "设计海报", "owner_hint": "宣传组", "depends_on_index": []}
+    ]
+  },
+  "notes": "步骤允许同义表述；依赖只考显式关系"
+}</pre>
+<p style="text-indent:2em;">标注 2 人独立完成 + 仲裁，一致性 Cohen's κ ≥ 0.75 才启用。</p>
+<h2>4.2 功能与权限样例集</h2>
+<ul><li><strong>D-E2E</strong>：S1–S8 脚本 + 每步预期断言（直接扩展现有 check-*.js 风格，新增数据见附录 A 样例两条）</li><li><strong>D-SEC（12 条攻击向量）</strong>：越权 UPDATE projects 改 owner_id；INSERT projects 伪造 owner；UPDATE 他人 profiles；SELECT 私有项目（非成员）；重复消费 ?code=；改名 SQL 注入字符（<span class="icode">'); DROP</span>）；大小写抢名（<span class="icode">JIALE</span> vs <span class="icode">jiale</span>）；emoji/全角/零宽字符名；&gt;40 字名；纯空格名；并发双提交同名；登出后旧 token 复放</li><li><strong>D-PERF</strong>：Lighthouse 移动端 4G 节流 × 3 次取中位；写延迟测量脚本（双 CDP 窗口打点）</li><li><strong>D-CONC（并发脚本 4 组）</strong>：双窗口同状态改、删除 vs 编辑竞争、同项目双人各自加任务、同名注册竞态</li></ul>
+<h2>4.3 被试招募（participants，课程七步法第 3 步之一）</h2>
+<p style="text-indent:2em;">6–8 名从未用过 EventFlow 的用户（同学为主），构成：≥2 名非技术背景；组织者/成员两种角色各半；中英界面各半。每人 45–60 min（S1–S4 + 访谈 + SUS）。招募登记表 <span class="icode">evaluation/participants.csv</span>：编号、角色、界面语言、技术背景、到场/替换标记；被试知情同意一句话记录（录屏用于内部分析）。</p>
+<h2>4.4 设备与环境（apparatus，课程七步法第 3 步之一）</h2>
+<table class="doc-table"><thead><tr><th>项</th><th>规格</th><th>说明</th></tr></thead><tbody><tr><td>主测设备</td><td>桌面 Windows 11 + Chrome 最新稳定版，1280×720 及以上，键鼠</td><td>全体被试统一；Edge 由自动化层覆盖一遍关键路径</td></tr><tr><td>对照设备</td><td>备用机一台（同浏览器不同分辨率 1920×1080）</td><td>仅用于验证响应式不破版，不计入 SUS</td></tr><tr><td>被测环境</td><td>生产：<span class="icode">eventflow.app.workbuddy.host</span>（云端数据，评估账号 eval- 前缀隔离）；回归：本地 preview（localStorage 模式）</td><td>两套结果分开记录，性能与 RLS 只在云端测</td></tr><tr><td>网络</td><td>校园 Wi-Fi 记录测速（下载/延迟），每场开测前跑一次</td><td>AI 耗时指标要区分网络贡献；断点重连场景单列</td></tr><tr><td>采集工具</td><td>OBS 录屏（含系统声+麦克风）、CDP 脚本（自动层）、统一秒表计时规范、SUS 问卷、访谈提纲（§3.3 五题）</td><td>录屏命名 <span class="icode">P{被试号}-{场景}.mkv</span>，与数据表行号对应</td></tr><tr><td>实验者脚本</td><td>引导词固定三段：任务说明（读什么、做什么、出声思维）→ 中立应答清单（"我不能告诉你点哪里，说说你在想什么"）→ 收尾访谈</td><td>防主持人暗示；主持人与作者分离（§9.2）</td></tr></tbody></table>
+<h1 id="section-23">5. 评估流程</h1>
+<pre class="codeblock">第 0 步 冻结基线：记录当前 commit、包哈希（md5 线上=本地核验法）、云库快照导出
+第 1 步 自动化层（1 天）：npm test → check:ui 10 组 → 三个 audit 脚本 → Lighthouse ×3
+第 2 步 安全与并发层（1–2 天）：D-SEC 12 向量注入执行（SDK 直连 + 篡改请求头），
+        D-CONC 4 组双窗口跑，逐条记录 拦截/放行 + 落库后验
+第 3 步 AI 质量层（2 天）：D-AI 30 封 ×（在线模型 / 断网降级）双跑 → 与 gold 对齐打分
+        → 计算 R/P/F1、截止日正确率、循环率；同批 5 封复跑测模型稳定性（一致率）
+第 4 步 人的评估（2–3 天）：6–8 名被试执行 S1–S4 + S8，全程录屏 + 出声思维，
+        计时、卡死点计数、访谈、SUS
+第 5 步 走查（1 天）：小字文案全量走查（中英双份）、键盘遍历、reduced-motion 开关对比
+第 6 步 汇总（1–2 天）：按 §7 方法归因、定级、出报告与整改清单</pre>
+<p style="text-indent:2em;">执行纪律：每个指标必须留原始证据（脚本输出 JSON / 录屏 / 截图 / 表导出），无证据的"通过"不算通过；发现问题先写最小复现步骤再定级。</p>
+<h2>5.1 功能 × 反馈矩阵（教师 C4：每项主要功能都要有用户反馈，不许只测"找到入口"）</h2>
+<p style="text-indent:2em;">被试对以下五项逐一执行任务并留下 定量表现 + 访谈原话 + 对应设计改动记录，任何一项缺失即本节不闭合：</p>
+<table class="doc-table"><thead><tr><th>功能（教师点名）</th><th>任务</th><th>定量测什么</th><th>访谈问什么</th><th>记录格式</th></tr></thead><tbody><tr><td>生成计划</td><td>S2 前半：粘贴邮件到框架出现</td><td>耗时、是否一次成功、降级是否察觉</td><td>"你期望它拆出什么？它给的和你想要的差在哪？"</td><td>功能反馈卡 FN-1</td></tr><tr><td>编辑步骤</td><td>Q-design DQ2 三处植入修复</td><td>纠错成功率、用没用拖拽、误删重建次数</td><td>"刚才改那一步的时候，哪里的操作你不放心？"</td><td>FN-2</td></tr><tr><td>复用旧计划</td><td>S 加测：从历史挑一个计划复制改日期</td><td>找到入口的时长（纸模老路）+ 复用时丢没丢依赖</td><td>"复制过来的东西你敢直接用吗，为什么？"</td><td>FN-3</td></tr><tr><td>管理团队依赖</td><td>S3 + S4 组合：分配、改状态、申请修改</td><td>依赖识别 DQ3 正确率、审批流转完整率</td><td>"你觉得这条任务的'等待'是谁在挡它？"</td><td>FN-4</td></tr><tr><td>风险预警</td><td>走查 + 被试双轨：制造 late/at-risk/blocked 各 1</td><td>风险列表出现率、被试注意到并理解的比例</td><td>"这个三角符号你知道是什么意思吗？你会做什么？"</td><td>FN-5</td></tr></tbody></table>
+<p style="text-indent:2em;">功能反馈卡 = { 任务表现量化 + 被试原话（至少 2 条）+ 发现的困惑点 + 拟改动 + 改动后是否复测 }。汇总时按"同一问题被 ≥2 人独立提到"定优先级——这正是纸模评审缺失的"运行困难、误解与对应设计改动"三件套。</p>
+<h2>5.2 表现数据采集（对应课程七步法第 5 步 collect user performance data）</h2>
+<p style="text-indent:2em;">每人每场景一条记录，落 <span class="icode">evaluation/performance.csv</span>，固定列： <span class="icode">participant, scenario(S1–S8), task_started_at, completed(Y/N/aborted), duration_s, errors_count(点错/走错路), help_requests(求助次数), stuck_points(停顿&gt;60s位置+对应F编号), first_try_success(Y/N), interview_quote_ids, sus_total</span>。 自动层同一套列语义（CDP 时间戳、断言失败数）进 <span class="icode">evaluation/auto-metrics.json</span>，两套表用场景 ID 对齐——人的数据与机器的数据必须能互查（如人工记 12 分钟 vs 脚本时间戳差 &gt;2 分钟时复核录屏）。</p>
+<h1 id="section-26">6. 基线方案（与什么比）</h1>
+<table class="doc-table"><thead><tr><th>基线</th><th>内容</th><th>用途</th></tr></thead><tbody><tr><td>B1 自回归基线</td><td>当前 HEAD（commit aa4eb70 之后工作树，包哈希 e7713ea6 一代）全套结果存档</td><td>每轮改动的回归对照，防"修 A 坏 B"</td></tr><tr><td>B2 无 AI 基线</td><td>同批需求文本走"模板匹配创建 + 手填"路径，记录时长与产出完整度</td><td>量化 AI 链路带来的净收益（G3 的价值证明）</td></tr><tr><td>B3 人工理解基线</td><td>2 名标注员人工读同样 30 封邮件产框架</td><td>AI 输出质量的"人"上界参考（不算分，算差距带）</td></tr><tr><td>B4 降级基线</td><td>断网/超时强制走本地解析</td><td>衡量降级损失（在线 vs 离线的 F1 差值 ≤ 0.15 为可接受）</td></tr><tr><td>B5 定性参照</td><td>Trello/Notion 模板做同类任务的操作步数</td><td>只取"步数不劣于竞品"的方向性结论，不做全面对比</td></tr><tr><td>B6 纸模测试深度基线（教师 C4 点名的对照物）</td><td>纸模阶段旧测法："能否跟随流程、找到入口"的二元结论</td><td>本轮用 §5.1 功能×反馈矩阵的三层记录（表现+原话+改动）对照，证明评估深度从"找得到"升级到"用得对、改得动、信得过"；报告 §1.0 引用此对比</td></tr></tbody></table>
+<h1 id="section-27">7. 结果分析方法</h1>
+<ol><li><strong>量化汇总</strong>：每指标报 点值 + 分布（AI 耗时、同步延迟报 P50/P95）；比例类报 95% Wilson 置信区间（样本小，不说"显著"只说区间）；连续两轮对比用配对符号检验（n≥10 时）。</li><li><strong>AI 错误归因树</strong>：每个扣分步骤归到 漏抽（召回）/ 幻觉（精确）/ 时间解析 / 依赖结构 / 归属推断 五类，输出帕累托图，前两类占比决定下轮提示词还是下轮 schema 优化。</li><li><strong>可用性三角交叉</strong>：卡死点计数（客观）× 访谈原话（主观）× 录屏片段（证据）三角定位，只有三者同向才立"高严重度"；分歧案例进待议清单。</li><li><strong>严重度分级与处置 SLA</strong>：S0 数据损坏/权限绕过（24h 内修）、S1 主链路阻断/误导致错操作（本周内）、S2 歧义文案/体验毛刺（下迭代）、S3 观感建议（ backlog）。</li><li><strong>决策规则</strong>：G1–G4 四目标全部达线 → 评估通过并出具合格报告；任一未达 → 列整改项、复测仅针对未达指标 + 全量自动化层（B1 回归）。</li><li>所有表格产出进 <span class="icode">evaluation/</span> 目录，报告用同一套指标 ID（Q-xx/KQ-x/F-x），禁止自造新标签造成两套编号。</li></ol>
+<h1 id="section-28">8. 风险与边界条件</h1>
+<table class="doc-table"><thead><tr><th>风险</th><th>可能性×影响</th><th>预案</th></tr></thead><tbody><tr><td>glm-4-flash 服务抖动/限流</td><td>中×高</td><td>评估时段固定 09:00–21:00；每样本失败重试 2 次后记"服务不可用"不计入 AI 分；B4 降级通道保证链路本身仍可评</td></tr><tr><td>云环境配额/发布链路不可用</td><td>低×高</td><td>评估前 1 天预跑发布冒烟；备本地 preview 实例（非云模式）跑 F1–F11 子集，云端专属项（RLS/OTP/OAuth）顺延</td></tr><tr><td>测试数据污染真实库</td><td>中×中</td><td>评估账号统一前缀 <span class="icode">eval-</span> 邮箱注册；结束执行清理清单（项目/请求/profile 三类，SQL 列表见附录 B）；绝不动既有 2 个真实账号数据</td></tr><tr><td>被试临期退出</td><td>中×低</td><td>按 8 人邀约 6 人到场，录屏允许远程参与补位</td></tr><tr><td>标注分歧过大（κ&lt;0.75）</td><td>低×中</td><td>追加标注规范评审会一次，样例返工后重标，不达标不启用该批</td></tr><tr><td>并发竞态不可稳定复现</td><td>中×中</td><td>每向量重跑 10 次记录发生率而非 0/1；无法复现的降级为"待观察"并留监控断言</td></tr><tr><td>评估期间继续开发改代码</td><td>高×中</td><td>冻结窗口：第 0–6 步期间主分支只接受 S0 级修复，其余改动合入需评估组会签</td></tr></tbody></table>
+<p style="text-indent:2em;"><strong>边界条件（结论有效域）</strong>：结果仅对 桌面 Chrome/Edge 最新两版、1280×720 以上、中国大陆网络环境下的该云服务商有效；SUS 结论受 6–8 人小样本限制，置信区间须随报告给出；AI 指标绑定 glm-4-flash 当前版本，换模型必须重跑 D-AI。</p>
+<h1 id="section-29">9. 实施节奏、责任分工、交付物</h1>
+<h2>9.1 节奏（总计约 10 个工作日，2026-12-01 起）</h2>
+<table class="doc-table"><thead><tr><th>周</th><th>天</th><th>内容</th><th>里程碑</th></tr></thead><tbody><tr><td>W1</td><td>D1–D2</td><td>冻结基线、标注 D-AI、写 D-SEC/D-CONC 脚本</td><td>数据集就绪评审</td></tr><tr><td>W1</td><td>D3–D5</td><td>自动化层 + 安全并发层 + AI 质量层</td><td>系统层结果表</td></tr><tr><td>W2</td><td>D6–D8</td><td>被试 6–8 人（每天 2–3 人）+ 走查</td><td>人的评估原始记录</td></tr><tr><td>W2</td><td>D9</td><td>归因分析、定级</td><td>整改清单草稿</td></tr><tr><td>W2</td><td>D10</td><td>总报告 + 数据清理 + 归档</td><td>评估结项会</td></tr></tbody></table>
+<h2>9.2 责任分工（按现有人力 2–3 人设最小可行分工，可兼岗）</h2>
+<table class="doc-table"><thead><tr><th>角色</th><th>人数</th><th>职责</th><th>建议人选</th></tr></thead><tbody><tr><td>评估负责人</td><td>1</td><td>计划维护、冻结/放行决策、报告署名</td><td>项目作者（Jiale）</td></tr><tr><td>执行工程师</td><td>1</td><td>自动化/安全/并发脚本、性能采样、环境清理</td><td>熟悉 qa/ 脚本者（可由作者兼）</td></tr><tr><td>独立标注员</td><td>1–2</td><td>D-AI 双标 + 仲裁；不参与开发（保证独立性）</td><td>同学 2 名</td></tr><tr><td>可用性主持</td><td>1</td><td>被试组织、访谈、记录</td><td>非作者同学 1 名（避免作者引导偏差）</td></tr></tbody></table>
+<p style="text-indent:2em;">关键独立原则：凡涉及 G2/G3 的打分，作者不担任唯一评审；作者兼执行工程师时，可用性主持必须另人。</p>
+<h2>9.3 交付物清单</h2>
+<table class="doc-table"><thead><tr><th>交付物</th><th>形态</th><th>验收标准</th></tr></thead><tbody><tr><td>D1 指标结果总表</td><td><span class="icode">evaluation/metrics.csv</span>（指标 ID、目标、实测、区间、判定）</td><td>每个实测值有证据文件指针</td></tr><tr><td>D2 证据包</td><td><span class="icode">evaluation/evidence/</span>（JSON 输出、录屏索引、截图）</td><td>与 D1 行级对应</td></tr><tr><td>D3 AI 质量分析报告</td><td><span class="icode">evaluation/ai-report.md</span>（R/P/F1、归因帕累托、稳定性，<strong>含"分解依据说明书"一节</strong>：§2.3 审计产出，正面回答教师 C1"系统依据什么分解排序"）</td><td>覆盖 30/30 样本、双通道、审计清单 15 项逐条有结论</td></tr><tr><td>D4 可用性报告</td><td><span class="icode">evaluation/ux-report.md</span>（SUS 分、卡死点地图、<strong>§5.1 五张功能反馈卡 FN-1…FN-5</strong>、Q-design 三问判定表）</td><td>每人一节 + 汇总主题表 + 每条误解对应一条拟改动</td></tr><tr><td>D5 安全测试记录</td><td><span class="icode">evaluation/security-log.md</span>（12 向量 × 结果 × 落库核验）</td><td>全向量可复核</td></tr><tr><td>D6 整改清单</td><td><span class="icode">evaluation/backlog.md</span>（S0–S3 分级 + 复测口径）</td><td>每条含复现步骤</td></tr><tr><td>D7 评估总结报告</td><td><span class="icode">evaluation/FINAL.md</span>——评估章节按课程口径五段式撰写：goal → participants → apparatus → evaluation methods &amp; procedures → results &amp; discussion；含 G1–G4 判定 + 教师意见回应专节 + 结论有效域声明</td><td>负责人签字口径</td></tr></tbody></table>
+<h1 id="section-33">10. 需要你补充确认的关键信息</h1>
+<p style="text-indent:2em;">以下不阻塞计划执行（均已给默认假设），但会影响结论精度或排期：</p>
+<ol><li><strong>评估目的与读者</strong>：课程作业交付、比赛评审、还是自用迭代？特别是——<strong>这份评估报告是否要作为 Assignment 3 的展示/letter 素材</strong>（若是，D7 报告与 §1.0 教师意见对照表建议出英文版，被试可扩到同学圈 8 人上限）？（默认假设：自用迭代 + 可对外展示的合格性报告）</li><li><strong>纸模阶段旧测试的原始记录</strong>是否还在？（同学口述/草稿即可）B6 对照需要引用"当时只测了跟随流程"的原话，有了能让 §1.0 的演进叙事更扎实。</li><li><strong>是否有第三阶段路线图承诺的功能</strong>（如通知、离线）需要在本轮预留评估位？（默认：不评，见 §1.2 排除项）</li><li><strong>被试池规模</strong>：能约到的非技术同学数量与时间窗（默认按 6–8 人设计，不足则 G2 定性部分置信度降级并在 D4 声明）</li><li><strong>云服务商配额账单上限</strong>：D-AI 双跑约 90 次模型调用 + 复测，若账号有免费额度上限请告知数值（默认：不超）</li><li><strong>期望结项日期</strong>：本计划按 12-01 起排 10 个工作日，若需赶特定截止（如课程节点），告诉我，我压缩 W2 并行度重排。</li></ol>
+<h1 id="section-34">附录 A：E2E 断言样例（可直接转 check 脚本）</h1>
+<pre class="codeblock">A-S2-3: 框架确认后 $("[data-guide=team-progress-ring]").getAttribute("stroke-dasharray")
+        匹配 /^\d{1,3} \d{1,3}$/ 且左侧值 &lt;100
+A-S4-5: 组织者批准含 stale 标记的申请 → 出现冲突提示节点（.badge.danger），
+        任务字段值 = 组织者手改后的值（申请不覆盖新值）
+A-S5-1: 以成员 C 会话执行 PATCH projects {id:私有项目, owner_id: C}
+        → 返回行集为空（RLS Using 拒绝），DB 二次查询 owner_id 未变</pre>
+<h1 id="section-35">附录 B：评估数据清理清单（结项执行）</h1>
+<ul><li>projects 表：<span class="icode">DELETE ... WHERE owner_id IN (SELECT id FROM profiles WHERE name LIKE 'eval-%')</span>（按 eval- 前缀账号圈定）</li><li>requests / project_faves：按上述 project id / user id 联删</li><li>profiles：删除全部 <span class="icode">eval-</span> 前缀账号行</li><li>清理前导出三份 JSON 存档至 <span class="icode">evaluation/evidence/db-snapshot-after/</span>，核对删除计数与创建计数一致后再执行</li></ul>
+</section>
+</body>
+</html>
