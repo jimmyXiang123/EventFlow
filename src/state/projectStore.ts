@@ -990,13 +990,13 @@ export const useStore = create<Store>((set, get) => {
 
       const next: Task = { ...target, ...patch }
       if (next.name.trim().length === 0) {
-        return { ...s, toast: 'Give the step a name first.', toastKind: 'danger' }
+        return { ...s, toast: translate(s.lang, 'toast.stepName'), toastKind: 'danger' }
       }
       if (next.endTime <= next.startTime) {
-        return { ...s, toast: 'The end time must be after the start time.', toastKind: 'danger' }
+        return { ...s, toast: translate(s.lang, 'toast.stepTimeOrder'), toastKind: 'danger' }
       }
       if (!isRealIsoDate(next.date)) {
-        return { ...s, toast: `That date does not exist: ${next.date}`, toastKind: 'danger' }
+        return { ...s, toast: translate(s.lang, 'toast.dateInvalid', { date: next.date }), toastKind: 'danger' }
       }
 
       return {
@@ -1008,7 +1008,7 @@ export const useStore = create<Store>((set, get) => {
   analyseRequirement: () =>
     set((s) => {
       const text = s.requirement.trim()
-      if (text.length === 0) return { ...s, toast: 'Paste the requirement first.', toastKind: 'danger' }
+      if (text.length === 0) return { ...s, toast: translate(s.lang, 'toast.pasteFirst'), toastKind: 'danger' }
 
       const { template, hit } = matchTemplate(text)
       const parsed = parseDeadline(text, new Date(`${s.day}T09:00:00`))
@@ -1031,7 +1031,7 @@ export const useStore = create<Store>((set, get) => {
   generatePlan: () =>
     set((s) => {
       const text = s.requirement.trim()
-      if (text.length === 0) return { ...s, toast: 'Paste the requirement first.', toastKind: 'danger' }
+      if (text.length === 0) return { ...s, toast: translate(s.lang, 'toast.pasteFirst'), toastKind: 'danger' }
 
       const plan = generatePlan(
         {
@@ -1267,9 +1267,9 @@ export const useStore = create<Store>((set, get) => {
       const source = s.projects
         .flatMap((project) => project.tasks.map((task) => ({ task, project })))
         .find((entry) => entry.task.id === taskId)
-      if (!source) return { ...s, toast: 'That task is no longer in your history.', toastKind: 'danger' }
+      if (!source) return { ...s, toast: translate(s.lang, 'toast.historyGone'), toastKind: 'danger' }
       if (relationOf(s.currentUserId, source.project) === null) {
-        return { ...s, toast: 'That task belongs to another account.', toastKind: 'danger' }
+        return { ...s, toast: translate(s.lang, 'toast.otherAccount'), toastKind: 'danger' }
       }
 
       const id = uid('t')
@@ -1336,7 +1336,7 @@ export const useStore = create<Store>((set, get) => {
   goToConfirm: () =>
     set((s) => {
       if (!s.plan || s.plan.tasks.length === 0) {
-        return { ...s, toast: 'Add at least one step before saving.', toastKind: 'danger' }
+        return { ...s, toast: translate(s.lang, 'toast.stepsEmpty'), toastKind: 'danger' }
       }
       return { ...s, flowStep: 'confirm', inlineEditId: null }
     }),
@@ -1509,7 +1509,7 @@ export const useStore = create<Store>((set, get) => {
           planSourceProjectId: null,
           planName: '',
           saving: false,
-          toast: `Added ${plan.tasks.length} tasks to ${projects.find((p) => p.id === targetId)?.name ?? 'the project'}.`,
+          toast: translate(s.lang, 'toast.appended', { n: plan.tasks.length, name: projects.find((p) => p.id === targetId)?.name ?? translate(s.lang, 'toast.theProject') }),
           toastKind: 'success',
           brief: EMPTY_BRIEF,
         })
@@ -1552,7 +1552,7 @@ export const useStore = create<Store>((set, get) => {
         planSourceProjectId: null,
         planName: '',
         saving: false,
-        toast: `Created "${project.name}" with ${project.tasks.length} tasks.`,
+        toast: translate(s.lang, project.tasks.length === 1 ? 'toast.createdOne' : 'toast.created', { name: project.name, n: project.tasks.length }),
         toastKind: 'success',
         brief: EMPTY_BRIEF,
       })
@@ -1608,12 +1608,12 @@ export const useStore = create<Store>((set, get) => {
     set((s) => {
       const draft = s.editingDraft
       if (!draft) return s
-      if (draft.name.trim().length === 0) return { ...s, toast: 'Give the task a name first.', toastKind: 'danger' }
+      if (draft.name.trim().length === 0) return { ...s, toast: translate(s.lang, 'toast.taskName'), toastKind: 'danger' }
       if (draft.endTime <= draft.startTime) {
-        return { ...s, toast: 'The end time is before the start time.', toastKind: 'danger' }
+        return { ...s, toast: translate(s.lang, 'toast.timeOrder'), toastKind: 'danger' }
       }
       if (!isRealIsoDate(draft.date)) {
-        return { ...s, toast: `That date does not exist: ${draft.date}`, toastKind: 'danger' }
+        return { ...s, toast: translate(s.lang, 'toast.dateInvalid', { date: draft.date }), toastKind: 'danger' }
       }
 
       const clean: Task = { ...draft, name: draft.name.trim() }
@@ -1621,7 +1621,7 @@ export const useStore = create<Store>((set, get) => {
       /* Only the organizer of the home project may save edits. */
       const home = s.projects.find((p) => p.tasks.some((t) => t.id === clean.id))
       if (home && !canEditTask(s.currentUserId, home)) {
-        return { ...s, toast: 'Only the organizer can change this task.', toastKind: 'danger' }
+        return { ...s, toast: translate(s.lang, 'toast.onlyOrganizerEdit'), toastKind: 'danger' }
       }
 
       if (s.plan) {
@@ -1655,7 +1655,7 @@ export const useStore = create<Store>((set, get) => {
       const task = home?.tasks.find((t) => t.id === taskId)
       if (!home || !task) return s
       if (!canUpdateStatus(s.currentUserId, home, task)) {
-        return { ...s, toast: 'Only the organizer or the assignee can update this status.', toastKind: 'danger' }
+        return { ...s, toast: translate(s.lang, 'toast.onlyOwnerStatus'), toastKind: 'danger' }
       }
 
       const projects = s.projects.map((p) =>
@@ -1667,13 +1667,13 @@ export const useStore = create<Store>((set, get) => {
             }
           : p,
       )
-      const label: Record<TaskStatus, string> = {
-        todo: 'To do', in_progress: 'In progress', at_risk: 'At risk',
-        blocked: 'Blocked', done: 'Done',
+      const labelKey: Record<TaskStatus, string> = {
+        todo: 'status.todo', in_progress: 'status.in_progress', at_risk: 'status.at_risk',
+        blocked: 'status.blocked', done: 'status.done',
       }
       const toast = status === 'done'
-        ? `Marked "${task.name}" as done.`
-        : `Status changed to ${label[status]}.`
+        ? translate(s.lang, 'toast.markedDone', { name: task.name })
+        : translate(s.lang, 'toast.statusChanged', { label: translate(s.lang, labelKey[status]) })
       const after = projects.find((p) => p.id === home.id)
       if (after) {
         /*
@@ -1696,13 +1696,13 @@ export const useStore = create<Store>((set, get) => {
       const project = s.projects.find((p) => p.tasks.some((t) => t.id === draft.id))
       const task = project?.tasks.find((t) => t.id === draft.id)
       if (!project || !task) {
-        return { ...s, toast: 'That task is not in a saved project yet.', toastKind: 'danger' }
+        return { ...s, toast: translate(s.lang, 'toast.unsavedTask'), toastKind: 'danger' }
       }
       if (relationOf(s.currentUserId, project) === null) {
-        return { ...s, toast: 'You are not part of this project.', toastKind: 'danger' }
+        return { ...s, toast: translate(s.lang, 'toast.notMember'), toastKind: 'danger' }
       }
       const change = diffTask(task, draft)
-      if (!change) return { ...s, toast: 'Nothing has changed yet.', toastKind: 'danger' }
+      if (!change) return { ...s, toast: translate(s.lang, 'toast.noChange'), toastKind: 'danger' }
 
       const request: ChangeRequest = {
         id: uid('req'),
@@ -1721,7 +1721,7 @@ export const useStore = create<Store>((set, get) => {
         requests: [request, ...s.requests],
         editingTaskId: null,
         editingDraft: null,
-        toast: 'Request sent to the organizer.',
+        toast: translate(s.lang, 'toast.requestSent'),
         toastKind: 'success',
       })
     }),
@@ -1733,7 +1733,7 @@ export const useStore = create<Store>((set, get) => {
       const project = s.projects.find((p) => p.id === request.projectId)
       if (!project) return s
       if (!canEditTask(s.currentUserId, project)) {
-        return { ...s, toast: 'Only the organizer can approve a change.', toastKind: 'danger' }
+        return { ...s, toast: translate(s.lang, 'toast.onlyOrganizerApprove'), toastKind: 'danger' }
       }
 
       const projects = s.projects.map((p) =>
@@ -1759,7 +1759,7 @@ export const useStore = create<Store>((set, get) => {
       const applied = projects.find((p) => p.id === project.id)
       if (approved) cloudWrite('approveRequest', () => updateCloudRequestRow(approved))
       if (applied) cloudWrite('approveRequest.apply', () => updateCloudProject(applied))
-      return commit({ ...s, projects, requests, toast: 'Change approved and applied.', toastKind: 'info' })
+      return commit({ ...s, projects, requests, toast: translate(s.lang, 'toast.approved'), toastKind: 'info' })
     }),
 
   rejectRequest: (requestId) =>
@@ -1769,7 +1769,7 @@ export const useStore = create<Store>((set, get) => {
       const project = s.projects.find((p) => p.id === request.projectId)
       if (!project) return s
       if (!canEditTask(s.currentUserId, project)) {
-        return { ...s, toast: 'Only the organizer can decline a change.', toastKind: 'danger' }
+        return { ...s, toast: translate(s.lang, 'toast.onlyOrganizerDecline'), toastKind: 'danger' }
       }
 
       const requests = s.requests.map((r) =>
@@ -1784,7 +1784,7 @@ export const useStore = create<Store>((set, get) => {
       )
       const declined = requests.find((r) => r.id === requestId)
       if (declined) cloudWrite('rejectRequest', () => updateCloudRequestRow(declined))
-      return commit({ ...s, requests, toast: 'Request declined.', toastKind: 'danger' })
+      return commit({ ...s, requests, toast: translate(s.lang, 'toast.declined'), toastKind: 'danger' })
     }),
 
   toggleFavourite: (projectId) =>
@@ -1803,7 +1803,7 @@ export const useStore = create<Store>((set, get) => {
     set((s) => {
       const home = s.projects.find((p) => p.tasks.some((t) => t.id === taskId))
       if (home && !canEditTask(s.currentUserId, home)) {
-        return { ...s, toast: 'Only the organizer can delete a task.', toastKind: 'danger' }
+        return { ...s, toast: translate(s.lang, 'toast.onlyOrganizerDelete'), toastKind: 'danger' }
       }
 
       const projects = s.projects.map((p) =>
@@ -1835,7 +1835,7 @@ export const useStore = create<Store>((set, get) => {
       const project = s.projects.find((p) => p.id === projectId)
       if (!project) return s
       if (project.createdBy !== s.currentUserId) {
-        return { ...s, toast: 'Only the creator can delete this project.', toastKind: 'danger' }
+        return { ...s, toast: translate(s.lang, 'toast.onlyCreatorDelete'), toastKind: 'danger' }
       }
       const projects = s.projects.filter((p) => p.id !== projectId)
       const requests = s.requests.filter((r) => r.projectId !== projectId)
@@ -1846,7 +1846,7 @@ export const useStore = create<Store>((set, get) => {
         teamProjectId:
           s.teamProjectId === projectId ? firstTeamProject(s.currentUserId, projects) : s.teamProjectId,
         personalProjectId: s.personalProjectId === projectId ? null : s.personalProjectId,
-        toast: `Deleted "${project.name}" and ${project.tasks.length} task${project.tasks.length === 1 ? '' : 's'}.`,
+        toast: translate(s.lang, project.tasks.length === 1 ? 'toast.deletedOne' : 'toast.deleted', { name: project.name, n: project.tasks.length }),
         toastKind: 'success',
       })
       if (CLOUD_MODE) {

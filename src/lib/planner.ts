@@ -334,12 +334,23 @@ export function projectStats(project: Project, today: string): ProjectStats {
     (new Date(`${project.endDate}T00:00:00`).getTime() - new Date(`${today}T00:00:00`).getTime()) /
       86_400_000,
   )
+  /*
+   * "At risk" must agree with the Risks list on the same page: the list calls an
+   * unfinished task past its date a risk (risk.overdue), so the count includes
+   * those too. The stat card shows `atRisk + blocked`, so blocked work is left
+   * out here to avoid counting a late-and-blocked task twice.
+   */
+  const atRiskIds = new Set(
+    tasks
+      .filter((t) => t.status !== 'blocked' && t.status !== 'done' && (t.status === 'at_risk' || t.date < today))
+      .map((t) => t.id),
+  )
 
   return {
     total: tasks.length,
     done: count('done'),
     inProgress: count('in_progress'),
-    atRisk: count('at_risk'),
+    atRisk: atRiskIds.size,
     blocked: count('blocked'),
     todo: count('todo'),
     working: new Set(tasks.filter((t) => t.status !== 'done').map((t) => t.ownerId)).size,

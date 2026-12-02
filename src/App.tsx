@@ -182,7 +182,8 @@ export function App() {
             <span className="side-meta">{t('side.noneToday')}</span>
           ) : (
             <span className="side-meta">
-              <b>{today.count}</b> {t('side.tasks')} · <b>{today.hours}</b> {t('side.hours')}
+              <b>{today.count}</b> {today.count === 1 ? t('side.tasksOne') : t('side.tasks')} ·{' '}
+              <b>{today.hours}</b> {t('side.hours')}
             </span>
           )}
         </div>

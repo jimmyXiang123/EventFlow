@@ -275,8 +275,15 @@ export function TeamView() {
     })
     .sort((a, b) => b.open - a.open || a.user.name.localeCompare(b.user.name))
 
+  /*
+   * The two-week window is forward-looking, but a task already past its date is
+   * the most urgent deadline there is. The old `date >= TODAY` filter dropped
+   * overdue work, so a project with three late tasks showed both "N at risk" in
+   * the Risks list and an empty "No deadlines in the next two weeks" here. The
+   * lower bound is widened to catch those; the sort below puts them first.
+   */
   const dueSoon = project.tasks
-    .filter((task) => task.status !== 'done' && task.date >= TODAY && task.date <= addDays(TODAY, 14))
+    .filter((task) => task.status !== 'done' && task.date <= addDays(TODAY, 14))
     .sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime))
     .slice(0, 6)
 
@@ -831,7 +838,11 @@ function DeadlinePanel({ rows }: { rows: Array<Task & { days: number; ownerName:
                 <span className="mini-when">
                   <span className="mini-day mono">{formatDate(task.date)}</span>
                   <span className="mini-date muted small">
-                    {task.days === 0 ? t('home.todayWord') : t('home.inDays', { n: task.days })}
+                    {task.days < 0
+                      ? t('home.lateWord', { n: -task.days })
+                      : task.days === 0
+                        ? t('home.todayWord')
+                        : t('home.inDays', { n: task.days })}
                   </span>
                 </span>
                 <span className="mini-body">

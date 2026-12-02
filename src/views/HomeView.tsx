@@ -7,7 +7,7 @@ import { Avatar, EmptyState, ProgressBar, StatusBadge, StatusSelect } from '../c
 import { canUpdateStatus, projectsFor } from '../lib/access'
 import { Icon } from '../components/Icon'
 import { TODAY } from '../lib/seed'
-import { addDays } from '../lib/sourceAnalyser'
+import { addDays, daysBetween } from '../lib/sourceAnalyser'
 import type { ProjectKind, Task, TaskStatus } from '../domain/types'
 
 function minutes(hhmm: string): number {
@@ -95,11 +95,21 @@ export function HomeView() {
 
   const upcoming = useMemo(() => {
     const out: Array<{ task: Task; projectName: string; days: number }> = []
-    for (let i = 1; i <= 3; i += 1) {
-      const iso = addDays(day, i)
-      for (const project of visible) {
-        for (const task of project.tasks) {
-          if (task.date === iso) out.push({ task, projectName: project.name, days: i })
+    /*
+     * Overdue work belongs here too. While a Needs Attention card one column
+     * away listed five late tasks, this list used to open empty ("Nothing in
+     * the next few days") — two neighbours contradicting each other. Late
+     * days are negative, so they sort to the front.
+     */
+    for (const project of visible) {
+      for (const task of project.tasks) {
+        if (task.status === 'done') continue
+        if (task.date < day) {
+          out.push({ task, projectName: project.name, days: daysBetween(day, task.date) })
+          continue
+        }
+        for (let i = 1; i <= 3; i += 1) {
+          if (task.date === addDays(day, i)) out.push({ task, projectName: project.name, days: i })
         }
       }
     }
@@ -368,11 +378,14 @@ export function HomeView() {
             ) : (
               <ul className="mini-list">
                 {upcoming.map(({ task, projectName, days }) => (
-                  <li key={task.id}>
-                    <button className="mini-row" onClick={() => openTaskEditor(task.id)}>
-                      <span className="mini-when">
+                  <li key={`${task.id}-${task.status}`}>
+                    <button className="mini-row" onClick={() => openTaskEditor(task.id)}>                      <span className="mini-when">
                         <span className="mini-day mono">
-                          {days === 1 ? t('home.todayWord') : t('home.inDays', { n: days })}
+                          {days < 0
+                            ? t('home.lateWord', { n: -days })
+                            : days === 1
+                              ? t('home.todayWord')
+                              : t('home.inDays', { n: days })}
                         </span>
                         <span className="mini-date mono muted">{formatDate(task.date)}</span>
                       </span>

@@ -432,6 +432,21 @@ test('statistics count each status and compute progress', () => {
   assert.equal(stats.daysRemaining, 12)
 })
 
+test('the at-risk count matches the overdue work the risks list names', () => {
+  /*
+   * The trial report caught the team page showing "0 at risk" while the Risks
+   * list named three late tasks: the stat counted a status label, the list
+   * computed lateness. Both are keyed to the same predicate now, so a project
+   * whose open tasks are all past due must agree between the two.
+   */
+  const tasks = chainTasks().map((t) => (t.status === 'done' ? t : { ...t, date: '2026-10-11' }))
+  const stats = projectStats(projectOf(tasks), '2026-10-13')
+  const risks = risksAndAdvice(projectOf(tasks), '2026-10-13')
+  const overdue = risks.filter((r) => r.key === 'risk.overdue').length
+  assert.equal(overdue, 2, 'the two open tasks are both late')
+  assert.equal(stats.atRisk + stats.blocked, overdue + stats.blocked, 'count and list agree')
+})
+
 test('an empty project is 0% done rather than NaN', () => {
   const stats = projectStats(projectOf([]), '2026-10-12')
   assert.equal(stats.total, 0)
