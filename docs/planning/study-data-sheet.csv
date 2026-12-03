@@ -1,0 +1,12 @@
+﻿participant_id,session_date,age_band,occupation,prior_planning_tool,T1_outcome,T1_time_min,T1_wrong_turns,T2_outcome,T2_time_min,T2_wrong_turns,T3_outcome,T3_time_min,T3_wrong_turns,T4_outcome,T4_time_min,T4_wrong_turns,deadline_extraction_correct,noticed_extraction_statement,framework_sections_reviewed,framework_edited,framework_edited_what,attempted_disabled_dependency,impossible_date_reaction,SUS_Q1,SUS_Q2,SUS_Q3,SUS_Q4,SUS_Q5,SUS_Q6,SUS_Q7,SUS_Q8,SUS_Q9,SUS_Q10,SUS_score,interview_entry_point_theme,interview_trust_theme,notable_quote,notes
+P1,,18-24,student,,,completed|with-help|not-completed,minutes,0-9,completed|with-help|not-completed,minutes,0-9,completed|with-help|not-completed,minutes,0-9,completed|with-help|not-completed,minutes,0-9,yes|no,yes|no,0-4,yes|no,"free text",yes|no,"free text",1-5,1-5,1-5,1-5,1-5,1-5,1-5,1-5,1-5,1-5,0-100,"free text","free text","verbatim, anonymised",""
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+# SUS_score formula: odd items (1,3,5,7,9) contribute value-1; even items (2,4,6,8,10) contribute 5-value; sum x 2.5 -> 0..100.
+# If performance was not observed during a retrospective survey, leave the T*_time_min / T*_wrong_turns cells empty and say so in the report.
+# outcome coding: completed = finished unaided; with-help = needed one prompt; not-completed = abandoned.
+# One row per participant, anonymised as P1..P6. Store this file, not personal names, alongside the report.
